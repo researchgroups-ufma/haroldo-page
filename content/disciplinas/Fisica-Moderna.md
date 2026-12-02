@@ -118,30 +118,6 @@ listas:
     url: 'https://exemplo.invalid/rg-2026-2/lista-01'
   - titulo: Lista 2 — A velha mecânica quântica.
     url: 'https://exemplo.invalid/rg-2026-2/lista-02'
-materiais:
-  - titulo: 'Slides — Módulo 1: geometria diferencial'
-    tipo: slides
-    descricao: 'Slides das três primeiras aulas, em PDF.'
-    url: 'https://exemplo.invalid/rg-2026-2/slides-modulo-01'
-  - titulo: Notas de aula — a métrica de Kerr
-    tipo: notas
-    url: 'https://exemplo.invalid/rg-2026-2/notas-kerr'
 links: []
-scripts:
-  - titulo: Raio do horizonte de Kerr
-    descricao: '[EXEMPLO] Script de demonstração usado para verificar o plano 022 — conteúdo inventado, substituir por material real.'
-    linguagem: python
-    codigo: |-
-      def raio_horizonte(massa, spin):
-          """Retorna r+ para Kerr, com G = c = 1."""
-          if abs(spin) > massa:
-              raise ValueError('spin excede o limite extremo')
-          return massa + (massa**2 - spin**2) ** 0.5
-
-      for m in [1.0, 2.5]:
-          r = raio_horizonte(m, 0.9 * m)
-          print(f"M={m}: r+ = {r:.4f} 'unidades geometricas'")
-    aula: 4
-    url: 'https://exemplo.invalid/rg-2026-2/script-horizonte-kerr.py'
 ---
 
