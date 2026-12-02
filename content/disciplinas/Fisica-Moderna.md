@@ -4,7 +4,7 @@ nome: Física Moderna I
 semestre: '2026.2'
 status: atual
 descricao: 'Curso de nível de graduação que descreve a quebra dos paradigmas da física clássica e o nascimento dos pilares da física moderna: A Teoria da Relatividade Especial e a Mecânica Quântica. '
-imagem: /uploads/extensao-exemplo-1.jpg
+imagem: /uploads/Gemini_Generated_Image_jrr4ezjrr4ezjrr4.jpg
 ementa: 'Cenário Físico do final do século XIX. Cinemática e dinâmica relativística. Raios X e radioatividade. Problema do Corpo Negro. Efeito Fotoelétrico. A descoberta do elétron, próton e nêutron. Medida da carga elementar. Efeito Compton. Modelos atômicos. Teoria de de Broglie. Equação de Schrödinger. Função de onda e suas propriedades. Interpretação probabilística. Postulados da Mecânica Quântica. Soluções da equação de onda estacionária: partícula livre, barreira de potencial, poço de potencial. Princípio da incerteza.'
 bibliografia:
   - referencia: 'Francisco Caruso e Vitor Oguri. Física Moderna: Origens Clássicas e Fundamentos Quânticos. Editora LTC, 2006/'
@@ -44,95 +44,74 @@ aulas:
   - numero: 7
     titulo: Lei de adição de velocidades e efeito Doppler relativístico para a luz.
     descricao: Lei de adição de velocidades. Efeito Doppler Relativístico para a luz. Resolução de problemas sobre cinemática relativística.
-    url: ' '
   - numero: 8
     titulo: 'Dinâmica relativística. O momento linear relativístico. A energia cinética relativística. '
     descricao: |
       Dinâmica relativística. O momento linear relativístico. A energia cinética relativística. 
-    url: ' '
   - numero: 9
     titulo: Energia total e a dedução da célebre fórmula E=mc^2. Análise de uma colisão relativística.
     descricao: Energia total e a dedução da célebre fórmula E=mc^2. Análise de uma colisão relativística.
-    url: ' '
   - numero: 10
     titulo: O tubo de Crookes e a descoberta dos catódicos.
     descricao: 'O tubo de Crookes e a descoberta dos catódicos. As experiências de Thomson com raios catódicos sob campo eletromagnéticos. Cálculo do ângulo de deflexão e determinação da razão carga-massa. '
-    url: ' '
   - numero: 11
     titulo: A gota fugídia de Wilson e o experimento de Millikan
     descricao: A gota fugídia de Wilson e o experimento de Millikan. Cálculo detalhado do experimento de Millikan e a determinação da carga do elétron.
-    url: ' '
   - numero: 12
     titulo: A descoberta dos raios X
     descricao: A descoberta dos raios X. Os experimentos de Rontgen. Difração de raio-x e a lei de Bragg.
-    url: ' '
   - numero: 13
     titulo: A descoberta da Radioatividade.
     descricao: 'A descoberta da Radioatividade. Fluorescência, Fosforescência e os resultados de Becquerel. Os raios alpha, beta e gamma . Desvio dos raios em campos magnéticos. Natureza de cada raio.'
-    url: ' '
   - numero: 14
     titulo: A teoria da transmutação e a lei de decaimento radioativo
     descricao: A teoria da transmutação e a lei de decaimento radioativo. Cálculo de meia-vida e aplicações. Determinação do número de Avogadro por Rutherford.
-    url: ' '
   - numero: 15
     titulo: A radiação de corpo negro e a catástrofe do ultravioleta
     descricao: 'A radiação de corpo negro. Conceitos de radiação térmica. Radiância. Espectro de corpo negro. Lei de Stephan, Lei de Wien e aplicações. A catástrofe do ultravioleta.'
-    url: ' '
   - numero: 16
     titulo: A solução de Max Planck em 1900 para a catástrofe do ultravioleta
     descricao: A solução de Max Planck em 1900 para a catástrofe do ultravioleta. O quanta de energia. Fórmula de Planck.
-    url: ' '
   - numero: 17
     titulo: A natureza corpuscular da luz. O efeito fotoelétrico.
     descricao: A natureza corpuscular da luz. O efeito fotoelétrico. Postulados de Einstein para o efeito fotoelétrico.
-    url: ' '
   - numero: 18
     titulo: O efeito Compton.
     descricao: |-
       O efeito Compton. Espalhamento de raio x por grafite. Derivação detalhada da fórmula do espalhamento
       Compton.
-    url: ' '
   - numero: 19
     titulo: 'Modelos atômicos: O átomo de Thomson.'
     descricao: |-
       Modelos atômicos: O átomo de Thomson. Descrição do
       modelo de Thomson. Cálculo do espalhamento no modelo
       de Thomson.
-    url: ' '
   - numero: 20
     titulo: 'O experimento de Rutherford-Geiger-Marsden e o modelo atômico de Rutherford. '
     descricao: 'O experimento de Rutherford-Geiger-Marsden. Cálculo detalhado do espalhamento de partículas alpha pelo núcleo. '
-    url: ' '
   - numero: 21
     titulo: 'A instabilidade do modelo de Rutherford. '
     descricao: A instabilidade do modelo de Rutherford. O cálculo da potência irradiada no modelo. Instabilidade atômica. Tempo de instabilidade.
-    url: ' '
   - numero: 22
     titulo: 'Linhas espectrais atômicas e as séries de Balmer, Lyman e Rydberg.'
     descricao: 'Linhas espectrais atômicas e as séries de Balmer, Lyman e Rydberg.'
-    url: ' '
   - numero: 23
     titulo: 'O átomo de Bohr: A ruptura com a física clássica. '
     descricao: 'O átomo de Bohr. Os postulados de Bohr. Quantização do raio, velocidade e energia. Explicação da fórmula empírica de Rydberg.'
-    url: ' '
   - numero: 24
     titulo: 'A regra de quantização de Wilson-Sommerfeld. '
     descricao: Regra de quantização de Wilson-Sommerfeld. Obtenção das regras de quantização de Planck e Bohr como caso particular.
-    url: ' '
   - numero: 25
     titulo: 'O átomo de Sommerfeld. '
     descricao: O átomo de Sommerfeld. Regras de quantização dos números quânticos do modelo de Sommerfeld. A constante de estrutura fina.
-    url: ' '
   - numero: 26
     titulo: A hipótese de De Broglie.
     descricao: |-
       A hipótese de De Broglie. Ondas de matéria. Motivação
       para equação de Schrodinger.
-    url: ' '
   - numero: 27
     titulo: 'O princípio da incerteza de Heisenberg. '
     descricao: 'O princípio da incerteza de Heisenberg. Discussão sobre o problema da medida simultânea de posição e velocidade do elétron. '
-    url: ' '
 listas:
   - titulo: Lista 1 — Relatividade Especial e Descoberta do Elétron e Raio-x
     data_entrega: '2026-09-07'
