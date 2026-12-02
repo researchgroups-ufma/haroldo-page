@@ -8,7 +8,7 @@
  *                 exceção deixou de ser necessária, para ser retirada.
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-10-07
- *  Atualizado em: 2026-11-22
+ *  Atualizado em: 2026-12-02
  *  Versão       : 0.1.0
  *
  *  Dependências : node:child_process, node:process, node:url, node:console
@@ -38,6 +38,12 @@ export const EXCECOES = {
     pacote: 'zod',
     motivo:
       'só as cópias zod@3.25.76 de tinacms/@tinacms/*; a linha 3 não tem correção (3.25.76 é a última 3.x) e o Tina pede ^3.24.2 até o CLI 4.0.5',
+  },
+  'GHSA-37g9-w4hg-h9qr': {
+    desde: '2026-12-02',
+    pacote: 'ws',
+    motivo:
+      'só a cópia ws@8.21.0 do miniflare, que o wrangler fixa exata até o 4.170.0 (corrigida: 8.23.0); alcança só o wrangler dev local',
   },
 };
 

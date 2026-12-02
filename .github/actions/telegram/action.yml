@@ -1,6 +1,6 @@
 name: Avisar no Telegram
 description: >-
-  Manda uma mensagem de texto ao chat do bot. Usada pelo vigia do deploy, pelo CI e pelo ORCID.
+  Manda uma mensagem de texto ao chat do bot. Usada pelo vigia do deploy, pelo CI, pelo ORCID e pela auditoria.
   Sem token ou chat o passo so deixa um aviso no log e nao reprova: o e-mail do GitHub continua
   sendo o aviso garantido. Action composta nao le `secrets`, por isso eles chegam como inputs.
 

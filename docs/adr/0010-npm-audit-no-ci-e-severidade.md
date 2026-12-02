@@ -229,6 +229,43 @@ publicado é HTML estático, sem React nem Node em execução (D-01).
 fixa `sharp@0.35.5`) e `GHSA-7mx3` (`@graphql-tools/utils`, que saiu com a atualização dos
 `@graphql-codegen/*` em `17364aa`). O histórico de 2026-09-12 e de 2026-10-07 não foi reescrito.
 
+## Exceções datadas e workflow próprio (2026-12-02)
+
+Na noite de 2026-12-01 o CI `qualidade` reprovou neste portão nos 23 salvamentos do professor
+pelo painel (`5929595`…`fdffc8d`), com um alerta no Telegram por salvamento. A causa não era o
+conteúdo: dois avisos publicados depois do último verde (`1332074`, 2026-11-23), com o lock
+idêntico entre os dois commits. Como o portão era o primeiro passo do job, lint, testes, build
+e `test:dist` não rodaram em nenhum dos 23 commits. Rodados à mão no `fdffc8d`, todos passaram.
+
+**Retrato do `npm audit`** (`info, low, moderate, high, critical, total`): `0, 3, 20, 11, 1, 35`
+antes; `0, 3, 20, 11, 0, 34` depois.
+
+**Corrigido por atualização** (`npm update cross-spawn`; o lock mudou só a versão):
+
+| Advisory                      | Pacote                     | Antes → depois |
+| ----------------------------- | -------------------------- | -------------- |
+| GHSA-ghv9-86vm-4v8m (crítica) | `cross-spawn` (via eslint) | 7.0.6 → 7.1.2  |
+
+**Exceção**, em `scripts/auditar-dependencias.mjs` (`EXCECOES`):
+
+| Advisory            | Pacote | Por que não há saída hoje                                                                                                                                                                                                                                              | Alcance                                                                        | Gatilho de retirada                                  |
+| ------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| GHSA-37g9-w4hg-h9qr | `ws`   | Só a cópia `ws@8.21.0` sob `miniflare` (`npm ls ws`: única na árvore), que o `wrangler` fixa exata; até o `wrangler@4.170.0`, o mais recente, continua assim. A corrigida é a 8.23.0. `overrides` não, pelo ADR-0002. É o mesmo caso do `sharp` retirado em 2026-11-22 | Servidor local (`wrangler dev`); o Worker publicado serve HTML estático (D-01) | O `wrangler` passar a trazer `ws` 8.23.0 ou superior |
+
+**O portão sai do `ci.yml` para `.github/workflows/auditoria.yml`.** Isso revoga o "Onde o passo
+entra" da Decisão (depois de `npm ci`, antes do `lint`). O nível e as exceções não mudam, e
+continua sem `continue-on-error`. Mudam três coisas:
+
+1. **O `qualidade` não depende mais do audit.** Os dois medem coisas diferentes: o `qualidade`
+   mede o commit, e o audit mede a árvore contra uma base de avisos que muda sem commit nenhum.
+   Com o audit à frente, um aviso novo escondia qualquer quebra real do commit.
+2. **Em push e PR o audit só pinta o check, sem Telegram.** Num salvamento do professor, um
+   aviso novo não é causado pelo salvamento, e alertar a cada salvamento repetiria a mesma
+   notícia (23 vezes em 2026-12-01).
+3. **Roda também agendado, 1× por dia, e só aí avisa no Telegram.** Assim um aviso novo aparece
+   em até 24 h, mesmo sem push. Antes, entre 2026-11-23 e 2026-12-01 não houve push, e um
+   aviso publicado nesse intervalo só podia aparecer no próximo salvamento. Enquanto não for resolvido, o aviso se repete 1× por dia, como o vigia do deploy.
+
 ## Alternativas consideradas
 
 - **Reprovar em `moderate`.** Rejeitada: as 8 moderadas de hoje (5 sem correção nossa, 3

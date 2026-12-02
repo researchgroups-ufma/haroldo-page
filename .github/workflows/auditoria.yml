@@ -1,0 +1,59 @@
+name: Auditoria
+
+# Portao do npm audit (ADR-0010): reprova em aviso high/critical fora das excecoes datadas de
+# scripts/auditar-dependencias.mjs. Saiu do ci.yml em 2026-12-02 porque mede a arvore de
+# dependencias contra uma base de avisos que muda sem commit nenhum: na frente do job
+# `qualidade`, um aviso novo escondia lint, testes e build, e cada salvamento do professor
+# repetia o mesmo alerta no Telegram (23 vezes em 2026-12-01).
+on:
+  # Em push e PR o resultado fica so no check do commit, sem Telegram: o aviso nao e culpa do
+  # commit, e quem precisa saber recebe pelo agendamento.
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # Diario, para um aviso novo aparecer mesmo sem push. 23:00 UTC (20:00 em Brasilia, UTC-3, sem
+  # horario de verao). Na hora cheia o GitHub pode atrasar o agendamento em alguns minutos. O
+  # e-mail de falha de um workflow agendado vai para quem alterou o cron por ultimo (o ADMIN).
+  schedule:
+    - cron: '0 23 * * *'
+  workflow_dispatch:
+    inputs:
+      testar_telegram:
+        description: 'Enviar uma mensagem de teste ao Telegram mesmo com a auditoria verde'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  auditoria:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+      - run: npm ci
+      - run: node scripts/auditar-dependencias.mjs
+      - name: Avisar falha no Telegram
+        if: failure() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        uses: ./.github/actions/telegram
+        with:
+          token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          chat_id: ${{ secrets.TELEGRAM_CHAT_ID }}
+          titulo: Aviso de seguranca novo nas dependencias do site do Haroldo
+          texto: >-
+            A auditoria diaria reprovou um aviso high/critical fora das excecoes do ADR-0010.
+            O site no ar nao muda por isso; o log do run diz qual pacote atualizar ou registrar
+            como excecao datada.
+      - name: Mensagem de teste no Telegram
+        if: inputs.testar_telegram
+        uses: ./.github/actions/telegram
+        with:
+          token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          chat_id: ${{ secrets.TELEGRAM_CHAT_ID }}
+          titulo: '[teste] Auditoria de dependencias do site do Haroldo'
+          texto: Mensagem de teste disparada manualmente. Nenhuma falha real.

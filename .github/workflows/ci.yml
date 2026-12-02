@@ -24,10 +24,8 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
       - run: npm ci
-      # Reprova em high/critical, nao em moderate: as moderadas de hoje nao tem correcao nossa
-      # disponivel (ADR-0010) e reprovar por elas deixaria o portao vermelho permanentemente.
-      # Desde 2026-10-07, o mesmo portao com excecoes datadas por id GHSA (ADR-0010, "Excecoes datadas").
-      - run: node scripts/auditar-dependencias.mjs
+      # O portao do npm audit roda em auditoria.yml desde 2026-12-02 (ADR-0010): um aviso novo nao
+      # depende do commit e, aqui na frente, escondia lint, testes e build.
       - run: npm run lint
       - run: npm run format:check
       # test:coverage em vez de test: roda os mesmos testes e ainda impoe o
