@@ -4,7 +4,7 @@ nome: Física Moderna I
 semestre: '2026.2'
 status: atual
 descricao: 'Curso de nível de graduação que descreve a quebra dos paradigmas da física clássica e o nascimento dos pilares da física moderna: A Teoria da Relatividade Especial e a Mecânica Quântica. '
-imagem: /uploads/Gemini_Generated_Image_jrr4ezjrr4ezjrr4.jpg
+imagem: /uploads/quantica.jpg
 ementa: 'Cenário Físico do final do século XIX. Cinemática e dinâmica relativística. Raios X e radioatividade. Problema do Corpo Negro. Efeito Fotoelétrico. A descoberta do elétron, próton e nêutron. Medida da carga elementar. Efeito Compton. Modelos atômicos. Teoria de de Broglie. Equação de Schrödinger. Função de onda e suas propriedades. Interpretação probabilística. Postulados da Mecânica Quântica. Soluções da equação de onda estacionária: partícula livre, barreira de potencial, poço de potencial. Princípio da incerteza.'
 bibliografia:
   - referencia: 'Francisco Caruso e Vitor Oguri. Física Moderna: Origens Clássicas e Fundamentos Quânticos. Editora LTC, 2006/'
