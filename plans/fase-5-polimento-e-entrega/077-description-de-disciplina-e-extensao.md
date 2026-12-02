@@ -1,6 +1,6 @@
 # Plano 077 — Meta description da disciplina e do item de Extensão (RF-30, Decisões 2, 6 e 9)
 
-**Status:** TODO
+**Status:** DONE
 **RFs cobertos:** **RF-30** (description de disciplina e de item de Extensão, limite e corte); sabatina "Lacunas da auditoria de qualidade", Decisões 2, 6 e 9 (Q-10); §12 fase 5, item "SEO completo" (fecha com 075, 076 e 078)
 **Depende de:** plano 076 (textos de Ensino e de Extensão, a reserva desta regra)
 **Modelo recomendado:** sonnet
@@ -867,3 +867,38 @@ $ git status --short
 - `node scripts/auditar-dependencias.mjs` e a verificação independente do `triage-runner`: são do orquestrador.
 - Navegador, revisão de código e CI: reservados ao orquestrador. `Status:` fica `TODO`; nada foi commitado.
 - A falha anterior à implementação (fase vermelha do passo 1, 9 reprovados e 13 aprovados) foi observada na sessão, mas não capturada em arquivo.
+
+### Do orquestrador (2026-12-02)
+
+Verificação independente (`triage-runner`, depois da última edição do ciclo 1): `lint`, `format:check`,
+`test:coverage` (538), `build:pipeline`, `test:dist` (69) e o portão `node scripts/auditar-dependencias.mjs`,
+todos `EXIT=0` (`scratchpad\077-triage2\`). Revisão: REPROVADO no ciclo 0 (teste de corte sem o ramo do
+último espaço, guarda de `corpo` vazio, contador único, canário do `PostView`), APROVADO no ciclo 1.
+Trabalho em `dc955dd`, empurrado junto com o 078 (`6b19dc3`).
+
+**CI no SHA empurrado (`6b19dc3`, que contém `dc955dd`):**
+
+```
+$ gh api repos/researchgroups-ufma/haroldo-page/commits/6b19dc3d05cbca924f1198cd35d6c9557227a0ff/check-runs
+build-de-deploy	completed	success	2026-12-02T19:30:15Z
+Workers Builds: haroldo-page	completed	success	2026-12-02T19:29:46Z
+qualidade	completed	success	2026-12-02T19:27:50Z
+auditoria	completed	success	2026-12-02T19:26:51Z
+```
+
+**`<meta name="description">` em produção** (`curl` no Git Bash, as oito rotas de disciplina e de Extensão):
+
+```
+# 2026-12-02 16:30:44 -0300 — produção, HEAD 6b19dc3, Workers Version ID ae28e384-b1d0-4dad-a2b7-5f61939426df
+/ensino/fisica-moderna/ | Curso de nível de graduação que descreve a quebra dos paradigmas da física clássica e o nascimento dos pilares da física moderna: A Teoria da Relatividade…
+/ensino/mecanica-classica/ | Curso de nível de graduação voltado para a abordagem da Mecânica Clássica via Leis de Newton. Estudo das leis de conservação de energia, momento linear e…
+/en/teaching/fisica-moderna/ | Courses taught by Prof. Haroldo Lima Junior at UFMA, ongoing and past, with syllabus, lectures, problem sheets and materials.
+/en/teaching/mecanica-classica/ | Courses taught by Prof. Haroldo Lima Junior at UFMA, ongoing and past, with syllabus, lectures, problem sheets and materials.
+/extensao/ifma-pedreiras/ | Marcamos presença na IV Semana de Física do Instituto Federal do Maranhão, Campus de Pedreiras. Nesse evento, foi discutido os buracos negros, como se formam e…
+/extensao/ufma-bacabal/ | Membros do grupo de gravitação da UFMA apresentaram seminários sobre gravitação e astronomia no II Encontro de Física do Campus de Bacabal.
+/en/outreach/ifma-pedreiras/ | Outreach activities of Prof. Haroldo Lima Junior at UFMA, with a short report and photos of each event.
+/en/outreach/ufma-bacabal/ | Outreach activities of Prof. Haroldo Lima Junior at UFMA, with a short report and photos of each event.
+```
+
+Confere com a regra: nas rotas PT, a `descricao` cortada em fim de palavra com `…` (disciplina) e o `corpo`
+(Extensão); nas rotas EN, sem grupo `en` com texto em nenhum item, a description em inglês da página-mãe.

@@ -283,3 +283,7 @@ Uma entrada por plano promovido a DONE, a partir do 074, sempre no fim desta se�
 - **2026-12-02 — 076 DONE** (`0b2929b`): `<meta name="description">` próprio nas sete páginas fixas de cada idioma, com seis
   chaves `description` novas no `pt.ts` e no `en.ts`; textos aprovados sem alteração pelo dono do produto e conferidos em
   produção. Teste de `dist`: texto por página, distintos por idioma, 1 a 160 caracteres em toda página. Dois ciclos de revisão.
+
+- **2026-12-02 — 077 DONE** (`dc955dd`): `metaDescription` em `src/lib/text.ts` (primeiro candidato com texto,
+  espaços normalizados, corte em fim de palavra até 160 com `…`) e a description da disciplina e do item de Extensão;
+  na rota EN, sem campo `en`, o texto em inglês da página-mãe, nunca o PT do item (Decisão 6). Dois ciclos de revisão.
