@@ -4,7 +4,7 @@ nome: Mecânica Clássica I
 semestre: '2026.2'
 status: atual
 descricao: 'Curso de nível de graduação voltado para a abordagem da Mecânica Clássica via Leis de Newton. Estudo das leis de conservação de energia, momento linear e momento angular para uma partícula e um sistema de partículas. Abordagem da mecânica em um referencial não-inercial. '
-imagem: /uploads/250px-Moment_of_inertia_examples.gif
+imagem: /uploads/201548-103956278-8305-im-2.gif
 ementa: Mecânica newtoniana de uma partícula e de um sistema de partículas. Referenciais não inerciais. Oscilações. Gravitação. Problema de força central. Colisões. Cinemática e dinâmica de corpos rígidos.
 bibliografia:
   - referencia: 'John Taylor. Mecânica Clássica. Bookman Editora, 2013.'
