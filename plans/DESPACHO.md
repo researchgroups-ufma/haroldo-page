@@ -125,7 +125,7 @@ Você roda a suíte e **não corrige nada, não edita, não commita**.
    & { npm run test:coverage 2>&1; "EXIT=$LASTEXITCODE" } | Tee-Object -FilePath "$p\coverage.txt"
    & { npm run build:pipeline 2>&1; "EXIT=$LASTEXITCODE"; Get-ChildItem <artefatos> | Select-Object FullName,Length,LastWriteTime | Out-String } | Tee-Object -FilePath "$p\build.txt"
    & { npm run test:dist 2>&1; "EXIT=$LASTEXITCODE" } | Tee-Object -FilePath "$p\test-dist.txt"
-   & { npm audit --audit-level=high 2>&1; "EXIT=$LASTEXITCODE" } | Tee-Object -FilePath "$p\audit.txt"
+   & { node scripts/auditar-dependencias.mjs 2>&1; "EXIT=$LASTEXITCODE" } | Tee-Object -FilePath "$p\audit.txt"
    Select-String -Path "$p\*.txt" -Pattern '^EXIT='
    ```
 
@@ -142,8 +142,11 @@ Você roda a suíte e **não corrige nada, não edita, não commita**.
 3. **Destaque separadamente** qualquer linha `[ERROR]` impressa pelo `astro check`, mesmo que ele
    termine com `0 errors` — já aconteceu aqui.
 4. **Não é problema, não reporte como falha:** `Status: TODO` no plano (esperado nesta etapa),
-   árvore com alterações não commitadas (esperado), e vulnerabilidades `moderate` no `npm audit`
-   (o portão é `--audit-level=high`; o que importa é o exit code).
+   árvore com alterações não commitadas (esperado), e avisos `moderate` ou `high` que o script
+   lista como "exceção aceita". O portão da auditoria é `node scripts/auditar-dependencias.mjs`
+   (o mesmo do `.github/workflows/auditoria.yml`, ADR-0010), não o `npm audit --audit-level=high`
+   cru, que sai com 1 por causa das exceções registradas (emenda de 2026-12-02, plano 075); o que
+   importa é o exit code do script.
 5. **Timeout de 600000 ms** no `build:pipeline`. Um build por vez; nada em background.
 6. Veredito final: **VERDE** ou **VERMELHO**, com base só nos exit codes, nomeando o que falhou.
 

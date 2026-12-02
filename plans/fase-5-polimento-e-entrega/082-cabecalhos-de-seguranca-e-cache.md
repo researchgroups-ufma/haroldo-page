@@ -61,7 +61,10 @@ o `curl` deles é critério do 084.
 O comentário do topo ganha uma linha dizendo de onde vem cada grupo (RNF-17, RNF-18, Decisão 9).
 
 **Asserções** (`describe('cabeçalhos de segurança e cache (RNF-17, RNF-18, Decisão 9)')`), sobre
-`dist/_headers` lido por `parseHeadersFile`, com o esperado copiado da tabela acima (fonte: Decisão 9):
+`dist/_headers` lido por `parseHeadersFile`, com o esperado copiado da tabela acima (fonte: Decisão 9).
+Pendência da revisão do 075 (2026-12-02, observação O3): `parseHeadersFile` aceita sem erro uma linha
+recuada sem `:` (o par sai truncado). Como este plano soma vários cabeçalhos ao arquivo, decida aqui se
+ela passa a lançar erro com o número da linha nesse caso (com canário).
 1. o bloco `/*` tem os cinco cabeçalhos, com os valores exatos, e nenhum `Cache-Control`;
 2. cada um dos cinco caminhos de cache tem um bloco com o `Cache-Control` exato;
 3. nenhum bloco tem `Strict-Transport-Security`;
