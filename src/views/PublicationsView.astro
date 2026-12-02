@@ -10,8 +10,8 @@
  *                 (`src/scripts/publications-accordion.ts`).
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-09-30
- *  Atualizado em: 2026-10-01
- *  Versão       : 0.1.0
+ *  Atualizado em: 2026-12-02
+ *  Versão       : 0.1.1
  *
  *  Dependências : BaseLayout, PageHeader, PublicationItem, src/i18n (strings),
  *                 src/lib/config.ts (`Locale`), src/lib/published.ts
@@ -58,7 +58,7 @@ const published = filterPublished(await getCollection('publicacoes'));
 const groups = groupForPage(published);
 ---
 
-<BaseLayout title={t.nav.publications}>
+<BaseLayout title={t.nav.publications} description={t.publications.description}>
   <PageHeader slot="cabecalho" title={t.publications.title} />
 
   {

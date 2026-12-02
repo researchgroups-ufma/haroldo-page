@@ -10,8 +10,8 @@
  *                 postagem. Sem postagem, a página mostra o estado vazio.
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-10-07
- *  Atualizado em: 2026-10-07
- *  Versão       : 0.1.0
+ *  Atualizado em: 2026-12-02
+ *  Versão       : 0.1.1
  *
  *  Dependências : BaseLayout, PageHeader, FallbackNotice, src/i18n/index.ts (strings),
  *                 src/i18n/fallback.ts, src/lib/routes.ts (postPath),
@@ -67,7 +67,7 @@ const posts = sortPosts(filterPublished(await getCollection('extensao'))).map((p
 const showNotice = hasFallback(posts.flatMap((post) => [post.titulo, post.corpo]));
 ---
 
-<BaseLayout title={t.nav.outreach}>
+<BaseLayout title={t.nav.outreach} description={t.outreach.description}>
   <PageHeader slot="cabecalho" title={t.outreach.title} />
 
   <FallbackNotice show={showNotice} class="px-margem pt-4" />

@@ -12,8 +12,8 @@
  *                 se um enum mudar sem o dicionário acompanhar.
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-09-16
- *  Atualizado em: 2026-10-07
- *  Versão       : 0.4.0
+ *  Atualizado em: 2026-12-02
+ *  Versão       : 0.5.0
  *
  *  Dependências : src/content.config.ts (projetosSchema, disciplinasSchema,
  *                 publicacoesSchema — só para os tipos dos mapas de enum)
@@ -94,6 +94,9 @@ export const pt = {
     format: (year: string, month: string, day: string) => `${day}/${month}/${year}`,
   },
   about: {
+    // RF-30, sabatina "Lacunas da auditoria de qualidade", Decisão 2: meta description da página.
+    description:
+      'Biografia, formação acadêmica, atuação profissional e contato do Prof. Haroldo Lima Junior, do Departamento de Física da UFMA.',
     title: 'Biografia e formação',
     education: 'Formação acadêmica',
     experience: 'Atuação profissional',
@@ -111,6 +114,9 @@ export const pt = {
     },
   },
   research: {
+    // RF-30, sabatina "Lacunas da auditoria de qualidade", Decisão 2: meta description da página.
+    description:
+      'Linhas e projetos de pesquisa do Prof. Haroldo Lima Junior no Departamento de Física da UFMA, com as publicações ligadas a cada linha.',
     title: 'Linhas e projetos',
     otherProjects: 'Outros projetos',
     // Sabatina "Pesquisa modelo C": rótulos das seções de cada linha e do número dela.
@@ -123,6 +129,9 @@ export const pt = {
     } satisfies Record<ProjetoStatus, string>,
   },
   teaching: {
+    // RF-30, sabatina "Lacunas da auditoria de qualidade", Decisão 2: meta description da página.
+    description:
+      'Disciplinas do Prof. Haroldo Lima Junior na UFMA, em curso e encerradas, com ementa, aulas, listas de exercícios e materiais.',
     title: 'Disciplinas',
     // Sabatina "Ensino modelo A" (2026-10-07), Decisões 4 e 10: grupos sem semestre; grupo vazio
     // some, e a frase única cobre a página sem nenhuma disciplina.
@@ -133,6 +142,9 @@ export const pt = {
   },
   // Sabatina "Extensão" (2026-10-07): índice e página da postagem.
   outreach: {
+    // RF-30, sabatina "Lacunas da auditoria de qualidade", Decisão 2: meta description da página.
+    description:
+      'Atividades de extensão do Prof. Haroldo Lima Junior na UFMA, com o relato e as fotos de cada ação.',
     title: 'Extensão',
     empty: 'Nenhuma postagem publicada ainda.',
     back: 'Voltar para Extensão',
@@ -181,6 +193,9 @@ export const pt = {
     openFile: 'Abrir arquivo',
   },
   publications: {
+    // RF-30, sabatina "Lacunas da auditoria de qualidade", Decisão 2: meta description da página.
+    description:
+      'Artigos, preprints e demais publicações do Prof. Haroldo Lima Junior, organizados por ano, com links para DOI, arXiv e PDF.',
     title: 'Publicações',
     // Rótulo do bloco que reúne o ano de corte e os anteriores (sabatina "Sanfona de Publicações").
     andEarlier: (year: number) => `${year} e anteriores`,
@@ -198,6 +213,9 @@ export const pt = {
     pdf: 'PDF',
   },
   notFound: {
+    // RF-30, sabatina "Lacunas da auditoria de qualidade", Decisão 2: meta description da página.
+    description:
+      'Página não encontrada no site do Prof. Haroldo Lima Junior, com a lista de todas as páginas do site.',
     eyebrow: 'Erro 404',
     title: 'Página não encontrada',
     body: 'O endereço pode ter mudado de semestre. Materiais de disciplinas anteriores continuam na página de Ensino.',

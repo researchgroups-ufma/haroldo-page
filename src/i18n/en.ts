@@ -11,8 +11,8 @@
  *                 do conteúdo não se traduz.
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-09-28
- *  Atualizado em: 2026-10-07
- *  Versão       : 0.2.0
+ *  Atualizado em: 2026-12-02
+ *  Versão       : 0.3.0
  *
  *  Dependências : src/i18n/pt.ts (só o tipo `UiStrings`)
  *  Entradas     : nenhuma
@@ -86,6 +86,9 @@ export const en: UiStrings = {
     },
   },
   about: {
+    // RF-30, sabatina "Lacunas da auditoria de qualidade", Decisão 2: meta description da página.
+    description:
+      'Biography, education, professional experience and contact details of Prof. Haroldo Lima Junior, Department of Physics, UFMA.',
     title: 'Biography and education',
     education: 'Education',
     experience: 'Professional experience',
@@ -103,6 +106,9 @@ export const en: UiStrings = {
     },
   },
   research: {
+    // RF-30, sabatina "Lacunas da auditoria de qualidade", Decisão 2: meta description da página.
+    description:
+      'Research areas and projects of Prof. Haroldo Lima Junior at the Department of Physics, UFMA, with the publications linked to each one.',
     title: 'Research areas and projects',
     otherProjects: 'Other projects',
     projects: 'Projects',
@@ -114,6 +120,9 @@ export const en: UiStrings = {
     },
   },
   teaching: {
+    // RF-30, sabatina "Lacunas da auditoria de qualidade", Decisão 2: meta description da página.
+    description:
+      'Courses taught by Prof. Haroldo Lima Junior at UFMA, ongoing and past, with syllabus, lectures, problem sheets and materials.',
     title: 'Courses',
     current: 'Ongoing',
     previous: 'Past courses',
@@ -121,6 +130,9 @@ export const en: UiStrings = {
     latestLesson: 'Latest lecture',
   },
   outreach: {
+    // RF-30, sabatina "Lacunas da auditoria de qualidade", Decisão 2: meta description da página.
+    description:
+      'Outreach activities of Prof. Haroldo Lima Junior at UFMA, with a short report and photos of each event.',
     title: 'Outreach',
     empty: 'No posts yet.',
     back: 'All posts',
@@ -168,6 +180,9 @@ export const en: UiStrings = {
     openFile: 'Open file',
   },
   publications: {
+    // RF-30, sabatina "Lacunas da auditoria de qualidade", Decisão 2: meta description da página.
+    description:
+      'Papers, preprints and other publications by Prof. Haroldo Lima Junior, grouped by year, with links to DOI, arXiv and PDF.',
     title: 'Publications',
     andEarlier: (year: number) => `${year} and earlier`,
     type: {
@@ -184,6 +199,9 @@ export const en: UiStrings = {
     pdf: 'PDF',
   },
   notFound: {
+    // RF-30, sabatina "Lacunas da auditoria de qualidade", Decisão 2: meta description da página.
+    description:
+      'Page not found on the website of Prof. Haroldo Lima Junior, with a list of all pages on the site.',
     eyebrow: 'Error 404',
     title: 'Page not found',
     body: 'The address may have changed with the semester. Materials from previous courses remain on the Teaching page.',

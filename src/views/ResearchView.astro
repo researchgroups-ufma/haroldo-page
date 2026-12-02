@@ -14,8 +14,8 @@
  *                 publicada, sem revelá-la (RN-01).
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-09-30
- *  Atualizado em: 2026-10-07
- *  Versão       : 0.2.0
+ *  Atualizado em: 2026-12-02
+ *  Versão       : 0.2.1
  *
  *  Dependências : BaseLayout, PageHeader, ProjectItem, FallbackNotice, src/i18n (strings),
  *                 src/i18n/fallback.ts, src/lib/config.ts (`Locale`), src/lib/text.ts (toParagraphs),
@@ -113,7 +113,7 @@ const scenes = [
 ];
 ---
 
-<BaseLayout title={t.nav.research}>
+<BaseLayout title={t.nav.research} description={t.research.description}>
   <PageHeader slot="cabecalho" title={t.research.title} />
 
   <div class="px-margem grid gap-x-12 lg:grid-cols-12">

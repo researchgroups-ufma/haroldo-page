@@ -10,8 +10,8 @@
  *                 órfão (RF-21). As áreas de atuação ficam na Home.
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-09-30
- *  Atualizado em: 2026-10-07
- *  Versão       : 0.1.0
+ *  Atualizado em: 2026-12-02
+ *  Versão       : 0.1.1
  *
  *  Dependências : BaseLayout, ExternalLink, PageHeader, TimelineSection,
  *                 src/i18n/fallback.ts, src/i18n/index.ts (strings),
@@ -91,7 +91,7 @@ const timelines: Timeline[] = [
 ].filter((timeline) => timeline.items.length > 0);
 ---
 
-<BaseLayout title={t.nav.about}>
+<BaseLayout title={t.nav.about} description={t.about.description}>
   <PageHeader slot="cabecalho" title={t.about.title} />
 
   <div

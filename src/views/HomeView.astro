@@ -10,7 +10,7 @@
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-09-30
  *  Atualizado em: 2026-12-02
- *  Versão       : 0.3.0
+ *  Versão       : 0.3.1
  *
  *  Dependências : BaseLayout, ExternalLink, ProfileLists, SiteNav, src/i18n/fallback.ts,
  *                 src/lib/config.ts (siteConfig, `Locale`),
@@ -63,7 +63,7 @@ const areas = (perfil.areas ?? []).map((area) => localize(area.nome, area.en?.no
 const links = profileLinks(perfil.links, perfil.cv_url, t.about.links);
 ---
 
-<BaseLayout title={undefined} bare>
+<BaseLayout title={undefined} description={t.site.description} bare>
   <section
     aria-labelledby="home-nome"
     class="px-margem flex min-h-0 flex-1 flex-col pt-5 pb-6 lg:pt-7 lg:pb-7"

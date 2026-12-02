@@ -15,11 +15,12 @@
  *                 rodado. RF-24 (aula e lista sem link, plano 086) também. RF-30 (`/admin` fora
  *                 da indexação por bloco `/admin/*` no `_headers`, lido por `parseHeadersFile`,
  *                 plano 075, Decisão 8) e o menu do celular (um botão para o contêiner da
- *                 navegação e do seletor) também.
+ *                 navegação e do seletor) também. RF-30 (description própria das sete páginas
+ *                 fixas por idioma, 1 a 160 caracteres em toda página, plano 076, Decisões 2 e 9) também.
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-09-23
  *  Atualizado em: 2026-12-02
- *  Versão       : 0.6.0
+ *  Versão       : 0.7.0
  *
  *  Dependências : vitest, gray-matter, node:fs, node:path, node:zlib, src/lib/courses.ts,
  *                 src/i18n, src/lib/routes.ts
@@ -48,7 +49,7 @@ import matter from 'gray-matter';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { courseSlug } from '../../src/lib/courses';
 import { strings } from '../../src/i18n';
-import { HTML_LANG, counterpartPath, coursePath, localeFromPath } from '../../src/lib/routes';
+import { HTML_LANG, counterpartPath, coursePath, localeFromPath, routePath } from '../../src/lib/routes';
 import { siteConfig } from '../../src/lib/config';
 
 const repoRoot = join(__dirname, '../..');
@@ -123,6 +124,19 @@ function escapeLikeAstro(input: string): string {
     '"': '&quot;',
   };
   return input.replace(/[&<>'"]/g, (char) => table[char]);
+}
+
+/**
+ * Decodifica o valor de um atributo HTML como o navegador: desfaz `&quot;`, `&#39;`, `&lt;`, `&gt;`
+ * e `&amp;` (o Astro escapa o atributo com `toAttributeString`, não com o `escapeLikeAstro`).
+ */
+function decodeAttr(value: string): string {
+  return value
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
 }
 
 /** Idioma da árvore a que o `.html` pertence (RF-28: `dist/en/**` é inglês; o resto, português). */
@@ -865,15 +879,6 @@ describe('aula e lista sem link (plano 086, RF-24)', () => {
   /** `url` preenchida: texto com algo além de espaço (RF-24: em branco vale como ausente). */
   const hasUrl = (item: Aula | undefined) => typeof item?.url === 'string' && item.url.trim() !== '';
 
-  /** Decodifica o atributo como o navegador: o Astro escapa `&` como `&amp;`. */
-  const decodeAttr = (value: string) =>
-    value
-      .replace(/&quot;/g, '"')
-      .replace(/&#39;/g, "'")
-      .replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>')
-      .replace(/&amp;/g, '&');
-
   const pageOf = (slug: string, locale: (typeof locales)[number]) =>
     readFileSync(join(distDir, coursePath(slug, locale), 'index.html'), 'utf-8');
 
@@ -975,5 +980,63 @@ describe('/admin fora da indexação (RF-30, Decisão 8)', () => {
     const robots = readFileSync(join(distDir, 'robots.txt'), 'utf-8');
     expect(robots).toMatch(/^User-agent:/im);
     expect(robots).not.toMatch(/^Disallow:\s*\/admin/im);
+  });
+});
+
+describe('description das páginas fixas (RF-30, Decisões 2 e 9)', () => {
+  const locales = ['pt', 'en'] as const;
+  const fixedKeys = ['about', 'research', 'publications', 'teaching', 'outreach'] as const;
+
+  /** Todos os `content` de `<meta name="description">` do HTML, decodificados. */
+  const descriptionsOf = (html: string) =>
+    [...html.matchAll(/<meta name="description" content="([^"]*)"/g)].map((m) => decodeAttr(m[1]));
+
+  /** As sete páginas fixas de um idioma: arquivo em `dist/` e a description esperada do dicionário. */
+  const fixedPages = (locale: (typeof locales)[number]) => {
+    const t = strings(locale);
+    const prefix = locale === 'en' ? 'en/' : '';
+    return [
+      { label: `${locale} home`, file: `${prefix}index.html`, expected: t.site.description },
+      ...fixedKeys.map((key) => ({
+        label: `${locale} ${key}`,
+        file: `${routePath(key, locale).slice(1)}index.html`,
+        expected: t[key].description,
+      })),
+      { label: `${locale} 404`, file: `${prefix}404.html`, expected: t.notFound.description },
+    ];
+  };
+
+  it('cada página fixa tem a description da sua chave do dicionário', () => {
+    let checked = 0;
+    for (const locale of locales) {
+      for (const page of fixedPages(locale)) {
+        const found = descriptionsOf(readFileSync(join(distDir, page.file), 'utf-8'));
+        expect(found, `${page.label}: description`).toEqual([page.expected]);
+        checked += 1;
+      }
+    }
+    expect(checked, 'nenhuma página fixa conferida').toBe(14);
+  });
+
+  it('as sete descriptions de um idioma, como saíram no dist/, são distintas entre si', () => {
+    for (const locale of locales) {
+      const texts = fixedPages(locale).flatMap((page) =>
+        descriptionsOf(readFileSync(join(distDir, page.file), 'utf-8')),
+      );
+      expect(texts.length, `${locale}: páginas fixas`).toBe(7);
+      expect(new Set(texts).size, `${locale}: descriptions repetidas`).toBe(texts.length);
+    }
+  });
+
+  it('toda página fora de admin/ tem uma única description de 1 a 160 caracteres', () => {
+    const files = listSiteHtmlFiles();
+    expect(files.length, 'nenhuma página em dist/').toBeGreaterThan(0);
+    for (const file of files) {
+      const found = descriptionsOf(readFileSync(file, 'utf-8'));
+      const route = file.replace(distDir, '');
+      expect(found.length, `${route}: número de <meta name="description">`).toBe(1);
+      expect(found[0].length, `${route}: tamanho da description`).toBeGreaterThanOrEqual(1);
+      expect(found[0].length, `${route}: tamanho da description`).toBeLessThanOrEqual(160);
+    }
   });
 });
