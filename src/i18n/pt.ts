@@ -59,7 +59,8 @@ type PublicacaoTipo = z.infer<typeof publicacoesSchema>['tipo'];
 export const pt = {
   site: {
     skipToContent: 'Pular para o conteúdo',
-    menu: 'Menu',
+    openMenu: 'Abrir menu',
+    closeMenu: 'Fechar menu',
     mainNavLabel: 'Navegação principal',
     opensInNewTab: '(abre em nova aba)',
     // decisão 4 do fatiamento da fase 4: mesmo valor de `siteConfig.description`

@@ -30,7 +30,6 @@
  */
 export const M07_EXCEPTIONS: string[] = [
   'site.pageTitle', // modelo tipográfico (`${a} — ${b}`) sem texto fixo traduzível além do separador
-  'site.menu', // empréstimo do inglês, também usado em português
   'about.links.orcid', // sigla — nome próprio da plataforma
   'about.links.scholar', // nome próprio da plataforma ("Google Scholar")
   'about.links.arxiv', // nome próprio da plataforma ("arXiv")

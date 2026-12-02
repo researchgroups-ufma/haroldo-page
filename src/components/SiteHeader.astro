@@ -5,36 +5,29 @@
  *  Projeto      : Site Pessoal Acadêmico — Prof. Haroldo
  *  Descrição    : Cabeçalho das páginas internas, dentro do cartão do
  *                 `BaseLayout`: nome de exibição com link para `/` (a única
- *                 volta à Home — o menu não tem "Início"), navegação com a
- *                 rota ativa marcada, e o menu do celular como melhoria
- *                 progressiva (RNF-02) — sem JS a lista abre e o botão some.
+ *                 volta à Home — o menu não tem "Início") e, à direita, a
+ *                 navegação com o seletor de idioma (`SiteNav`, o mesmo da Home).
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-09-17
- *  Atualizado em: 2026-10-02
- *  Versão       : 0.6.0
+ *  Atualizado em: 2026-12-02
+ *  Versão       : 0.7.0
  *
- *  Dependências : LanguageLink, src/i18n (strings), src/lib/config.ts (siteConfig),
- *                 src/lib/navigation.ts (navItems, isActivePath), src/lib/routes.ts
+ *  Dependências : SiteNav, src/lib/config.ts (siteConfig), src/lib/routes.ts
  *                 (localeFromPath, routePath)
  *  Entradas     : nenhuma
- *  Saídas       : `<header>` com nome, seletor de idioma, navegação e menu do celular
+ *  Saídas       : `<header>` com nome e navegação
  *  Uso          : import SiteHeader from '../components/SiteHeader.astro'
  *
- *  Notas        : o seletor de idioma (RF-29) fica fora do menu recolhível, ao lado do botão "Menu".
+ *  Notas        : o menu do celular (painel em tela cheia) e o seletor de idioma
+ *                 ficam no `SiteNav`.
  * ============================================================================
  */
-import { strings } from '../i18n';
-import LanguageLink from './LanguageLink.astro';
+import SiteNav from './SiteNav.astro';
 import { siteConfig } from '../lib/config';
-import { navItems as navItemsFor, isActivePath } from '../lib/navigation';
 import { localeFromPath, routePath } from '../lib/routes';
 
 // decisão 2 do fatiamento da fase 4: componentes compartilhados derivam o idioma do caminho.
 const lang = localeFromPath(Astro.url.pathname);
-const t = strings(lang);
-
-// Sem "Início", como na Home: a volta para a Home é o nome, igual em todas as páginas.
-const navItems = navItemsFor(lang).filter((item) => item.key !== 'home');
 ---
 
 <header class="shrink-0">
@@ -43,113 +36,7 @@ const navItems = navItemsFor(lang).filter((item) => item.key !== 'home');
       class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-5 pb-2 lg:items-start lg:pt-7"
     >
       <a href={routePath('home', lang)} class="vt-nome text-display-2">{siteConfig.displayName}</a>
-
-      {
-        /* RF-29: fora de `#menu-caixa`, o seletor fica visível no celular sem abrir o menu. A partir
-           de `lg` ele vai para depois da navegação (`lg:order-last`), como na Home. */
-      }
-      <div class="flex items-center gap-2 lg:order-last lg:pt-3">
-        <LanguageLink />
-        <button
-          type="button"
-          id="menu-botao"
-          hidden
-          aria-expanded="false"
-          aria-controls="menu-lista"
-          class="text-nav inline-flex min-h-11 items-center px-2 lg:hidden"
-        >
-          {t.site.menu}
-        </button>
-      </div>
-
-      <nav
-        aria-label={t.site.mainNavLabel}
-        class="vt-menu order-last w-full lg:order-none lg:mr-4 lg:ml-auto lg:w-auto"
-      >
-        <div id="menu-caixa">
-          <ul
-            id="menu-lista"
-            class="divide-regua divide-y lg:flex lg:items-center lg:gap-8 lg:divide-y-0 lg:pt-3"
-          >
-            {
-              navItems.map((item) => {
-                const active = isActivePath(item.href, Astro.url.pathname);
-                return (
-                  // `lg:flex`: sem ele o `<li>` herda a linha de 24 px do corpo e baixa o link ~4 px
-                  // em relação ao seletor de idioma (medido em 2026-10-07).
-                  <li class="lg:flex">
-                    <a
-                      href={item.href}
-                      aria-current={active ? 'page' : undefined}
-                      class="text-nav flex min-h-11 items-center justify-between gap-2 lg:inline-flex lg:min-h-0"
-                    >
-                      {/* O traço fica no rótulo, não na linha inteira do menu do celular. */}
-                      <span class="link-traco">{t.nav[item.key]}</span>
-                      <span aria-hidden="true" class="lg:hidden">
-                        ›
-                      </span>
-                    </a>
-                  </li>
-                );
-              })
-            }
-          </ul>
-        </div>
-      </nav>
+      <SiteNav />
     </div>
   </div>
 </header>
-
-<style>
-  /* Abaixo de `lg`: grade `1fr`/`0fr` anima a altura em 150ms; `visibility`
-     tira a lista do Tab/leitor de tela quando fechada, com atraso ao fechar
-     (a altura termina de recolher primeiro) e sem atraso ao abrir. */
-  @media (max-width: 63.9375rem) {
-    #menu-caixa {
-      display: grid;
-      grid-template-rows: 1fr;
-      visibility: visible;
-      transition:
-        grid-template-rows 150ms ease-out,
-        visibility 0s linear 0s;
-    }
-
-    #menu-caixa > ul {
-      overflow: hidden;
-    }
-    #menu-caixa[data-open='false'] {
-      grid-template-rows: 0fr;
-      visibility: hidden;
-      transition:
-        grid-template-rows 150ms ease-out,
-        visibility 0s linear 150ms;
-    }
-  }
-</style>
-
-<script>
-  // Melhoria progressiva (§1 regra 3, RNF-02): sem este script o botão fica
-  // `hidden` e a lista fica aberta (estado do HTML).
-  const button = document.getElementById('menu-botao');
-  const caixa = document.getElementById('menu-caixa');
-
-  if (button instanceof HTMLButtonElement && caixa) {
-    button.hidden = false;
-    caixa.dataset.open = 'false';
-    button.setAttribute('aria-expanded', 'false');
-
-    button.addEventListener('click', () => {
-      const isOpen = caixa.dataset.open === 'true';
-      caixa.dataset.open = isOpen ? 'false' : 'true';
-      button.setAttribute('aria-expanded', String(!isOpen));
-    });
-
-    document.addEventListener('keydown', (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && caixa.dataset.open === 'true') {
-        caixa.dataset.open = 'false';
-        button.setAttribute('aria-expanded', 'false');
-        button.focus();
-      }
-    });
-  }
-</script>

@@ -689,6 +689,40 @@ describe('navegação principal sem "Início"', () => {
   });
 });
 
+describe('menu do celular: um botão para o contêiner da navegação e do seletor', () => {
+  /** Elemento que começa em `inicio`, até a tag que o fecha (conta o aninhamento da mesma tag). */
+  const elementFrom = (html: string, inicio: number) => {
+    const tag = html.slice(inicio).match(/^<([a-z]+)/)?.[1] ?? '';
+    const tags = new RegExp(`<${tag}[\\s>]|</${tag}>`, 'g');
+    tags.lastIndex = inicio;
+    let depth = 0;
+    for (let m = tags.exec(html); m; m = tags.exec(html)) {
+      depth += m[0].startsWith('</') ? -1 : 1;
+      if (depth === 0) return html.slice(inicio, m.index + m[0].length);
+    }
+    return html.slice(inicio);
+  };
+
+  it('em toda página, o botão fechado aponta (aria-controls) para o elemento com o <nav> e o seletor', () => {
+    for (const file of listSiteHtmlFiles()) {
+      const html = readFileSync(file, 'utf-8');
+      const t = strings(fileLocale(file)).site;
+      // As abas da disciplina também são botões com `aria-controls`: o do menu é o de rótulo "Abrir menu".
+      const botoes = [...html.matchAll(/<button\s[^>]*\baria-controls="([^"]+)"[^>]*>/g)].filter((m) =>
+        m[0].includes(`aria-label="${t.openMenu}"`),
+      );
+      expect(botoes.length, `${file}: ${botoes.length} botões de menu`).toBe(1);
+      const [tagBotao, alvo] = botoes[0];
+      expect(tagBotao, file).toContain('aria-expanded="false"');
+      const inicio = html.search(new RegExp(`<[a-z]+\\s[^>]*\\bid="${alvo}"`));
+      expect(inicio, `${file}: sem #${alvo}`).toBeGreaterThan(-1);
+      const caixa = elementFrom(html, inicio);
+      expect(caixa, `${file}: <nav> fora de #${alvo}`).toContain(`<nav aria-label="${t.mainNavLabel}"`);
+      expect(caixa, `${file}: seletor fora de #${alvo}`).toMatch(/<a\s[^>]*\bhreflang="/);
+    }
+  });
+});
+
 describe('página de disciplina: seta de volta no lugar da trilha', () => {
   // PT: dist/ensino/<slug>/ -> /ensino/; EN (RF-28): dist/en/teaching/<slug>/ -> /en/teaching/.
   const arvores = [

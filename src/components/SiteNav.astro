@@ -1,0 +1,222 @@
+---
+/**
+ * ============================================================================
+ *  Arquivo      : SiteNav.astro
+ *  Projeto      : Site Pessoal Acadêmico — Prof. Haroldo
+ *  Descrição    : Navegação principal e seletor de idioma, iguais na Home e no
+ *                 cabeçalho das páginas internas. A partir de `lg`, em linha
+ *                 (navegação, depois o seletor). Abaixo de `lg`, um botão de três
+ *                 traços abre os dois num painel claro em tela cheia (modelo do
+ *                 lafim, aprovado em 2026-10-09) e vira X. Melhoria progressiva
+ *                 (RNF-02): sem JS o botão some e a lista fica em linha.
+ *  Autor        : Desenvolvedor
+ *  Criado em    : 2026-12-02
+ *  Atualizado em: 2026-12-02
+ *  Versão       : 0.1.0
+ *
+ *  Dependências : LanguageLink, src/i18n (strings), src/lib/navigation.ts (navItems,
+ *                 isActivePath), src/lib/routes.ts (localeFromPath)
+ *  Entradas     : nenhuma — o idioma e a rota ativa saem de `Astro.url.pathname`
+ *  Saídas       : botão do menu e `#menu-caixa` com o `<nav>` principal e o seletor
+ *  Uso          : <SiteNav /> em `SiteHeader.astro` e `HomeView.astro`
+ *
+ *  Notas        : o seletor fica em `#menu-caixa` mas FORA do `<nav>`: na Home EN ele
+ *                 aponta para `/`, e o teste de `dist` proíbe `href="/"` no menu principal
+ *                 (a volta à Home é o nome). Um único seletor por página (teste de `dist`):
+ *                 o mesmo elemento muda de lugar por CSS. No celular o seletor só aparece
+ *                 com o menu aberto (muda o "visível sem abrir o menu" do RF-29).
+ * ============================================================================
+ */
+import { strings } from '../i18n';
+import LanguageLink from './LanguageLink.astro';
+import { navItems as navItemsFor, isActivePath } from '../lib/navigation';
+import { localeFromPath } from '../lib/routes';
+
+// decisão 2 do fatiamento da fase 4: componentes compartilhados derivam o idioma do caminho.
+const lang = localeFromPath(Astro.url.pathname);
+const t = strings(lang);
+
+// Sem "Início": a volta para a Home é o nome, igual em todas as páginas.
+const navItems = navItemsFor(lang).filter((item) => item.key !== 'home');
+---
+
+<div class="site-nav lg:pt-3">
+  <button
+    type="button"
+    id="menu-botao"
+    hidden
+    aria-expanded="false"
+    aria-controls="menu-caixa"
+    aria-label={t.site.openMenu}
+    data-rotulo-fechar={t.site.closeMenu}
+    class="relative z-[45] -mr-2.5 inline-flex size-11 items-center justify-center lg:hidden"
+  >
+    <span aria-hidden="true" class="tracos"><span></span><span></span><span></span></span>
+  </button>
+
+  <div id="menu-caixa" class="flex flex-wrap items-center gap-x-6 gap-y-2 lg:gap-x-8">
+    <nav aria-label={t.site.mainNavLabel} class="vt-menu">
+      <ul class="flex flex-wrap gap-x-6 gap-y-2 lg:items-center lg:gap-x-8">
+        {
+          navItems.map((item) => (
+            // `lg:flex`: sem ele o `<li>` herda a linha de 24 px do corpo e baixa o link ~4 px
+            // em relação ao seletor de idioma (medido em 2026-10-07).
+            <li class="lg:flex">
+              <a
+                href={item.href}
+                aria-current={isActivePath(item.href, Astro.url.pathname) ? 'page' : undefined}
+                class="text-nav"
+              >
+                <span class="link-traco">{t.nav[item.key]}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <LanguageLink />
+  </div>
+</div>
+
+<style>
+  /* Três traços de 24 px; aberto, o 1º e o 3º giram ±45° até o centro e o do meio some (X). */
+  .tracos {
+    position: relative;
+    display: block;
+    width: 1.5rem;
+    height: 13px;
+  }
+  .tracos > span {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: currentColor;
+    transition:
+      transform 200ms ease-out,
+      opacity 200ms ease-out;
+  }
+  .tracos > span:nth-child(1) {
+    top: 0;
+  }
+  .tracos > span:nth-child(2) {
+    top: 6px;
+  }
+  .tracos > span:nth-child(3) {
+    top: 12px;
+  }
+  [aria-expanded='true'] .tracos > span:nth-child(1) {
+    transform: translateY(6px) rotate(45deg);
+  }
+  [aria-expanded='true'] .tracos > span:nth-child(2) {
+    opacity: 0;
+  }
+  [aria-expanded='true'] .tracos > span:nth-child(3) {
+    transform: translateY(-6px) rotate(-45deg);
+  }
+
+  /* Abaixo de `lg`, com o script (`data-open`): painel claro em tela cheia, que aparece e some
+     com um fade; `visibility` tira tudo do Tab e do leitor de tela quando fechado, com atraso ao
+     fechar (o fade termina primeiro). O botão (z 45) fica por cima do painel (z 40). */
+  @media (max-width: 63.9375rem) {
+    #menu-caixa[data-open] {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      justify-content: center;
+      background: color-mix(in srgb, var(--color-papel) 85%, transparent);
+      backdrop-filter: blur(12px);
+      transition:
+        opacity 200ms ease-out,
+        visibility 0s linear 0s;
+    }
+    #menu-caixa[data-open='false'] {
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 200ms ease-out,
+        visibility 0s linear 200ms;
+    }
+    #menu-caixa[data-open] ul {
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+    }
+    #menu-caixa[data-open] a {
+      font-size: 1.5rem;
+      color: var(--color-secundario);
+    }
+    #menu-caixa[data-open] a:is(:hover, :focus-visible, [aria-current='page']) {
+      color: var(--color-tinta);
+    }
+    /* O seletor (de LanguageLink, fora do escopo deste componente) vai para o pé do painel. */
+    #menu-caixa[data-open] > :global(a[hreflang]) {
+      position: absolute;
+      bottom: 2rem;
+    }
+    /* Com o painel aberto a página atrás não rola: o botão de fechar fica no lugar. */
+    :global(html:has(#menu-caixa[data-open='true'])) {
+      overflow: hidden;
+    }
+    /* Na Home o painel fica dentro do <main>, e o `view-transition-name` dele faz do <main> uma
+       raiz de backdrop: o `backdrop-filter` não desfoca nada (visto no Edge em 2026-12-02). Com o
+       painel aberto o nome sai; um clique no menu ainda navega com o fade de entrada do conteúdo. */
+    :global(html:has(#menu-caixa[data-open='true']) .vt-conteudo) {
+      view-transition-name: none;
+    }
+  }
+</style>
+
+<script>
+  // Melhoria progressiva (§1 regra 3, RNF-02): sem este script o botão fica `hidden` e a lista
+  // fica em linha (estado do HTML).
+  const button = document.getElementById('menu-botao');
+  const caixa = document.getElementById('menu-caixa');
+
+  if (button instanceof HTMLButtonElement && caixa) {
+    const raiz = button.parentElement as HTMLElement;
+    const rotuloAbrir = button.getAttribute('aria-label') ?? '';
+    const rotuloFechar = button.dataset.rotuloFechar ?? '';
+    let inertes: HTMLElement[] = [];
+
+    const definir = (aberto: boolean) => {
+      caixa.dataset.open = String(aberto);
+      button.setAttribute('aria-expanded', String(aberto));
+      button.setAttribute('aria-label', aberto ? rotuloFechar : rotuloAbrir);
+      for (const el of inertes) el.inert = false;
+      inertes = [];
+      if (!aberto) return;
+      // Com o painel aberto, só ele e o botão recebem foco e clique: os irmãos de cada ancestral
+      // até o <body> ficam `inert` (o que já era `inert` não é tocado ao fechar).
+      for (let el: HTMLElement | null = raiz; el && el !== document.body; el = el.parentElement) {
+        for (const irmao of el.parentElement?.children ?? []) {
+          if (irmao !== el && irmao instanceof HTMLElement && !irmao.inert) {
+            irmao.inert = true;
+            inertes.push(irmao);
+          }
+        }
+      }
+    };
+
+    button.hidden = false;
+    definir(false);
+
+    button.addEventListener('click', () => definir(caixa.dataset.open !== 'true'));
+
+    document.addEventListener('keydown', (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && caixa.dataset.open === 'true') {
+        definir(false);
+        button.focus();
+      }
+    });
+
+    // O painel só existe abaixo de `lg`: ao alargar a janela com ele aberto, fecha (e solta o `inert`).
+    matchMedia('(min-width: 64rem)').addEventListener('change', () => definir(false));
+    // Voltar pelo histórico restaura a página do cache (bfcache) com o painel como estava.
+    addEventListener('pageshow', (event) => {
+      if (event.persisted) definir(false);
+    });
+  }
+</script>

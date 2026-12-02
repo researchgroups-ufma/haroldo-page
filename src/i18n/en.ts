@@ -52,7 +52,8 @@ const MONTHS = [
 export const en: UiStrings = {
   site: {
     skipToContent: 'Skip to content',
-    menu: 'Menu',
+    openMenu: 'Open menu',
+    closeMenu: 'Close menu',
     mainNavLabel: 'Main navigation',
     opensInNewTab: '(opens in new tab)',
     description:
