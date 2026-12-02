@@ -12,11 +12,14 @@
  *                 e §8.3 (um `<h1>` por página, `lang` por árvore: pt-BR; en sob `dist/en/`). Lê arquivos de `dist/`, não sobe
  *                 servidor. Roda separado da suíte padrão (`vitest.dist.config.ts`, plano 052,
  *                 README da fase 3, decisão 9) porque depende de `npm run build:pipeline` já ter
- *                 rodado. RF-24 (aula e lista sem link, plano 086) também.
+ *                 rodado. RF-24 (aula e lista sem link, plano 086) também. RF-30 (`/admin` fora
+ *                 da indexação por bloco `/admin/*` no `_headers`, lido por `parseHeadersFile`,
+ *                 plano 075, Decisão 8) e o menu do celular (um botão para o contêiner da
+ *                 navegação e do seletor) também.
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-09-23
- *  Atualizado em: 2026-11-21
- *  Versão       : 0.5.0
+ *  Atualizado em: 2026-12-02
+ *  Versão       : 0.6.0
  *
  *  Dependências : vitest, gray-matter, node:fs, node:path, node:zlib, src/lib/courses.ts,
  *                 src/i18n, src/lib/routes.ts
@@ -67,6 +70,33 @@ function listFiles(dir: string, extensions: string[]): string[] {
     if (entry.isDirectory()) return listFiles(fullPath, extensions);
     return extensions.some((ext) => entry.name.endsWith(ext)) ? [fullPath] : [];
   });
+}
+
+/** Um bloco do `_headers`: o padrão de caminho e os pares `[nome, valor]` recuados abaixo dele. */
+type HeadersBlock = { pattern: string; headers: [string, string][] };
+
+/**
+ * Lê o texto de um `_headers` (Cloudflare Workers Static Assets) em blocos, na ordem do arquivo.
+ * Linha sem recuo é padrão de caminho; linha recuada é `Nome: valor`; `#` é comentário e linha em
+ * branco é ignorada. Linha recuada antes de qualquer padrão lança erro com o número da linha.
+ * Não faz asserção: os testes que a usam decidem o que esperar.
+ */
+function parseHeadersFile(text: string): HeadersBlock[] {
+  const blocks: HeadersBlock[] = [];
+  text.split(/\r?\n/).forEach((line, index) => {
+    if (line.trim() === '' || line.trim().startsWith('#')) return;
+    if (!/^\s/.test(line)) {
+      blocks.push({ pattern: line.trim(), headers: [] });
+      return;
+    }
+    const current = blocks.at(-1);
+    if (!current) {
+      throw new Error(`_headers linha ${index + 1}: cabeçalho recuado antes de qualquer padrão`);
+    }
+    const colon = line.indexOf(':');
+    current.headers.push([line.slice(0, colon).trim(), line.slice(colon + 1).trim()]);
+  });
+  return blocks;
 }
 
 /** `true` se `absolutePath` estiver sob `dist/admin/` — o painel do Tina, fora do site público. */
@@ -919,5 +949,31 @@ describe('aula e lista sem link (plano 086, RF-24)', () => {
       }
     }
     expect(checked, 'nenhuma disciplina em curso com aula').toBeGreaterThan(0);
+  });
+});
+
+describe('/admin fora da indexação (RF-30, Decisão 8)', () => {
+  const blocks = parseHeadersFile(readFileSync(join(distDir, '_headers'), 'utf-8'));
+  const robotsTag = ([name]: [string, string]) => name.toLowerCase() === 'x-robots-tag';
+
+  it('existe um bloco /admin/* com X-Robots-Tag: noindex', () => {
+    const adminBlock = blocks.find((block) => block.pattern === '/admin/*');
+    expect(adminBlock, 'bloco /admin/* ausente de dist/_headers').toBeDefined();
+    expect(adminBlock?.headers.filter(robotsTag).map(([, value]) => value)).toContain('noindex');
+  });
+
+  it('o noindex do /admin/* não depende do /*', () => {
+    const withoutGlobalTag = blocks.map((block) =>
+      block.pattern === '/*' ? { ...block, headers: block.headers.filter((h) => !robotsTag(h)) } : block,
+    );
+    const adminBlock = withoutGlobalTag.find((block) => block.pattern === '/admin/*');
+    expect(adminBlock, 'bloco /admin/* ausente depois de tirar o X-Robots-Tag do /*').toBeDefined();
+    expect(adminBlock?.headers.filter(robotsTag).map(([, value]) => value)).toContain('noindex');
+  });
+
+  it('dist/robots.txt não tem Disallow: /admin', () => {
+    const robots = readFileSync(join(distDir, 'robots.txt'), 'utf-8');
+    expect(robots).toMatch(/^User-agent:/im);
+    expect(robots).not.toMatch(/^Disallow:\s*\/admin/im);
   });
 });

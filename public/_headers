@@ -1,10 +1,18 @@
 # Provisório: enquanto o site vive no subdomínio *.workers.dev (A-07, Q-05 em aberto),
 # `Disallow: /` no robots.txt bloqueia rastreamento, mas não garante não indexação — uma
 # URL descoberta por link externo pode ser indexada mesmo assim. Este header garante a
-# não indexação de fato. A fase 5 (RF-30) remove o bloco `/*` abaixo junto com a reativação
-# da linha `Sitemap` no robots.txt, quando o domínio próprio (Q-05) estiver definido. O
-# bloco `/_astro/*` (cache imutável dos arquivos com hash no nome) fica.
+# não indexação de fato. A fase 5 (RF-30) remove, do bloco `/*` abaixo, só a linha
+# `X-Robots-Tag` (o bloco fica: os cabeçalhos de segurança entram nele, RNF-17), junto com a
+# reativação da linha `Sitemap` no robots.txt, quando o domínio próprio (Q-05) estiver
+# definido. O bloco `/_astro/*` (cache imutável dos arquivos com hash no nome) fica.
 /*
+  X-Robots-Tag: noindex
+
+# Permanente (RF-30, sabatina "Lacunas da auditoria de qualidade", Decisão 8): o painel
+# fica fora da indexação só por este header, sem `Disallow: /admin/` no robots.txt — o
+# buscador que não pode rastrear a URL não lê o `noindex` e pode indexá-la sem conteúdo.
+# Este bloco não sai quando o `/*` perder o `X-Robots-Tag`.
+/admin/*
   X-Robots-Tag: noindex
 
 /_astro/*
