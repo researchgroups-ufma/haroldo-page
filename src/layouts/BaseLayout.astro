@@ -13,8 +13,8 @@
  *                 de onde o sublinhado nasce e para onde recolhe.
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-09-17
- *  Atualizado em: 2026-10-02
- *  Versão       : 0.5.0
+ *  Atualizado em: 2026-12-02
+ *  Versão       : 0.6.0
  *
  *  Dependências : src/lib/config.ts (siteConfig), src/lib/routes.ts (HTML_LANG,
  *                 localeFromPath, alternateLinks), src/i18n (strings), src/components/SiteHeader.astro,
@@ -24,11 +24,11 @@
  *  Saídas       : documento HTML completo da rota
  *  Uso          : import BaseLayout from '../layouts/BaseLayout.astro'
  *
- *  Notas        : favicon, `theme-color`, canonical e `hreflang` (com
- *                 `x-default` na versão PT, RF-30 e RN-09) já estão aqui;
- *                 só o Open Graph fica para a fase 5. As 404 não levam
- *                 canonical nem `hreflang` (`notFound`, decisão 9 do
- *                 fatiamento da fase 4).
+ *  Notas        : favicon, `theme-color`, canonical, `hreflang` (com
+ *                 `x-default` na versão PT, RF-30 e RN-09), Open Graph e
+ *                 Twitter card (`og:image` fixa em `/og.png`, RF-30) já estão
+ *                 aqui. As 404 não levam canonical, `hreflang` nem `og:url`
+ *                 (`notFound`, decisão 9 do fatiamento da fase 4).
  * ============================================================================
  */
 import { strings } from '../i18n';
@@ -84,6 +84,15 @@ const canonical = notFound
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    {
+      /* RF-30, sabatina "Lacunas da auditoria de qualidade", Decisões 1 e 9: Open Graph e Twitter card; a mesma `public/og.png` em toda rota. */
+    }
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:type" content="website" />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={absolute('/og.png')} />
+    <meta name="twitter:card" content="summary_large_image" />
     {canonical && <link rel="canonical" href={canonical} />}
     {
       alternates.map(({ hreflang, href }) => (

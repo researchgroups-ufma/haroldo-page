@@ -50,6 +50,7 @@ acrescente outras tags.
 servida em qualquer caminho), e o `og:url` é a URL canônica do objeto. O plano segue o precedente:
 **as 404 levam as outras cinco tags e não levam `og:url`**, e o teste afirma as duas coisas. Se o
 orquestrador preferir outra leitura, ele a escreve aqui antes de despachar.
+**Confirmada pelo orquestrador em 2026-12-02:** as 404 ficam sem `og:url`.
 
 **A imagem.** Conteúdo (proposta do fatiamento; o stakeholder aprova a imagem antes do DONE):
 - linha 1, grande: `Haroldo Lima Junior` (`siteConfig.shortTitle`, `src/lib/config.ts:42`);
@@ -62,6 +63,15 @@ fundo `#efedea` (`papel`), texto `#111112` (`tinta`), linhas 2 e 3 em `#5a5754` 
 linha 1 em Archivo peso 300 com o espaçamento do `text-display-1` (`letter-spacing: -0.035em`,
 `line-height: 1`), cerca de 96 px; linhas 2 e 3 em `'Helvetica Neue', Helvetica, Arial, sans-serif`,
 cerca de 32 px; alinhado à esquerda, margem de 80 px, bloco de texto na metade de baixo.
+
+> **Decisão do stakeholder em 2026-12-02 (antes do despacho), substitui a composição acima:** o bloco
+> de texto fica **centralizado** na horizontal e na vertical (`text-align: center`), com tipos,
+> tamanhos e cores inalterados. Motivo: o WhatsApp pode recortar a miniatura em quadrado pelo centro,
+> e o bloco à esquerda perderia o começo das linhas. O stakeholder viu e aprovou as duas prévias
+> (`og-preview-078.png`, à esquerda, e `og-preview-078-centralizado.png`, centralizada) geradas pelo
+> orquestrador por este mesmo método. O HTML-modelo aprovado é
+> `C:\Users\andne\AppData\Local\Temp\claude\61fafbdd38f56936\4c479e6c-b5a4-429e-a1f9-3d44930b796b\scratchpad\og-preview\og-centro.html`.
+> O nome em 96 px ainda passa dos 630 px do recorte quadrado; o stakeholder aceitou assim.
 
 **Método de geração** (o `sharp`/librsvg usaria fontes do sistema, não a Archivo do `@fontsource`;
 por isso a captura é feita por navegador headless):
@@ -115,14 +125,779 @@ aprovação (ou as trocas pedidas, que reabrem o passo 1). Depois do push e do W
 
 ## Critérios de aceitação
 
-- [ ] `public/og.png` PNG 1200×630, com método de geração completo na Evidência
-- [ ] As seis tags no `<head>`, com os valores da lista; 404 sem `og:url` (interpretação confirmada pelo orquestrador)
-- [ ] Asserções 1–5 verdes; canários A e B vermelhos
+- [x] `public/og.png` PNG 1200×630, com método de geração completo na Evidência
+- [x] As seis tags no `<head>`, com os valores da lista; 404 sem `og:url` (interpretação confirmada pelo orquestrador)
+- [x] Asserções 1–5 verdes; canários A e B vermelhos
 - [ ] Imagem aprovada pelo stakeholder (orquestrador)
 - [ ] `og.png` servida em produção com 200 (orquestrador)
-- [ ] `lint`, `format:check`, `test:coverage`, `build:pipeline`, `test:dist` verdes, com saída colada
+- [x] `lint`, `format:check`, `test:coverage`, `build:pipeline`, `test:dist` verdes, com saída colada
 
 ## Evidência
 
-<Preenchida pelo executor, com saída literal capturada em arquivo (ver `plans/DESPACHO.md`). Plano
-sem esta seção preenchida não é DONE.>
+### 1. Método de geração da imagem (passo 1)
+
+HTML-modelo aprovado (cópia de `scratchpad\og-preview\og-centro.html`, sem alteração). O base64 da Archivo 300 foi abreviado para os 40 primeiros caracteres; origem: `node_modules/@fontsource/archivo/files/archivo-latin-300-normal.woff2`.
+
+Arquivo-fonte: `og.html`
+
+```text
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><style>
+@font-face{font-family:"Archivo";font-weight:300;src:url(data:font/woff2;base64,d09GMgABAAAAADhsABAAAAAAn0AAADgKAAEAAAAA...) format("woff2");}
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#efedea;}
+.box{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;}
+h1{margin:0 0 36px;font-family:"Archivo",sans-serif;font-weight:300;font-size:96px;letter-spacing:-0.035em;line-height:1;color:#111112;}
+p{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:32px;line-height:1.35;color:#5a5754;}
+</style></head><body><div class="box"><h1>Haroldo Lima Junior</h1>
+<p>Professor Adjunto A · Departamento de Física</p>
+<p>Universidade Federal do Maranhão (UFMA)</p></div></body></html>
+```
+
+Comando de captura (`Start-Process -Wait`, com `--user-data-dir` próprio, como a prévia aprovada; o `&` direto do plano devolveu antes de o Edge gravar o arquivo).
+
+Arquivo-fonte: `comando.txt`
+
+```text
+Start-Process -Wait -FilePath "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" -ArgumentList --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --virtual-time-budget=5000 --user-data-dir=C:\Users\andne\AppData\Local\Temp\claude\61fafbdd38f56936\4c479e6c-b5a4-429e-a1f9-3d44930b796b\scratchpad\078\edge-profile --screenshot=C:\Users\andne\AppData\Local\Temp\claude\61fafbdd38f56936\4c479e6c-b5a4-429e-a1f9-3d44930b796b\scratchpad\078\og.png file:///C:/Users/andne/AppData/Local/Temp/claude/61fafbdd38f56936/4c479e6c-b5a4-429e-a1f9-3d44930b796b/scratchpad/078/og.html
+```
+
+Dimensões (IHDR), bytes e SHA-256 de `public/og.png`, comparados com a prévia aprovada (`og-centro.png`).
+
+Arquivo-fonte: `og-dados.txt`
+
+```text
+bytes 32720 sha256 095d1f4b18884ce0b87de21387e9d502d7e9c2de53dba92bb584fab6a9911a8e IHDR 1200 x 630
+aprovada sha256 095d1f4b18884ce0b87de21387e9d502d7e9c2de53dba92bb584fab6a9911a8e igual: True
+```
+
+### 2. Vermelho antes do build (`npm run test:dist` com as asserções novas e o `dist/` anterior, sem as tags)
+
+Saída literal.
+
+Arquivo-fonte: `red-antes-do-build.txt`
+
+```text
+
+> haroldo-page@0.1.0 test:dist
+> vitest run -c vitest.dist.config.ts
+
+
+ RUN  v4.1.11 S:/Projetos/academic_page/haroldo
+
+ ❯ tests/dist/site-gerado.test.ts (64 tests | 5 failed) 276ms
+     × toda página fora de admin/ tem exatamente uma de cada tag 6ms
+     × og:title e og:description espelham <title> e a description; og:type e twitter:card são fixos 2ms
+     × og:image é a URL absoluta de /og.png em toda página 1ms
+     × og:url é igual ao canonical fora das 404 e não existe nas duas 404 0ms
+     × dist/og.png é um PNG de 1200x630 0ms
+node.exe : 
+No linha:1 caractere:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/dist/site-gerado.test.ts > Open Graph e Twitter card (RF-30, Decisões 1 e 9) > toda página fora de admin/ 
+tem exatamente uma de cada tag
+AssertionError: \404.html: og:title: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/dist/site-gerado.test.ts:1170:86
+    1168|       const html = readFileSync(file, 'utf-8');
+    1169|       for (const key of ['og:title', 'og:type', 'og:description', 'og:…
+    1170|         expect(metaValues(html, key).length, `${file.replace(distDir, …
+       |                                                                                      ^
+    1171|       }
+    1172|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/dist/site-gerado.test.ts > Open Graph e Twitter card (RF-30, Decisões 1 e 9) > og:title e og:description 
+espelham <title> e a description; og:type e twitter:card são fixos
+AssertionError: \404.html: og:title: expected [] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+- [
+-   "Página não encontrada — Haroldo Lima Junior",
+- ]
++ []
+
+ ❯ tests/dist/site-gerado.test.ts:1179:66
+    1177|       const html = readFileSync(file, 'utf-8');
+    1178|       const route = file.replace(distDir, '');
+    1179|       expect(metaValues(html, 'og:title'), `${route}: og:title`).toEqu…
+       |                                                                  ^
+    1180|       expect(metaValues(html, 'og:description'), `${route}: og:descrip…
+    1181|         metaValues(html, 'description'),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/dist/site-gerado.test.ts > Open Graph e Twitter card (RF-30, Decisões 1 e 9) > og:image é a URL absoluta 
+de /og.png em toda página
+AssertionError: \404.html: expected [] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+- [
+-   "https://haroldo-page.and-near.workers.dev/og.png",
+- ]
++ []
+
+ ❯ tests/dist/site-gerado.test.ts:1193:94
+    1191|     const expected = new URL('/og.png', siteConfig.siteUrl).href;
+    1192|     for (const file of files) {
+    1193|       expect(metaValues(readFileSync(file, 'utf-8'), 'og:image'), file…
+       |                                                                                              ^
+    1194|         expected,
+    1195|       ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/dist/site-gerado.test.ts > Open Graph e Twitter card (RF-30, Decisões 1 e 9) > og:url é igual ao 
+canonical fora das 404 e não existe nas duas 404
+AssertionError: \404.html: canonical: expected undefined to be defined
+ ❯ tests/dist/site-gerado.test.ts:1211:50
+    1209|       } else {
+    1210|         const canonical = /<link rel="canonical" href="([^"]*)"/.exec(…
+    1211|         expect(canonical, `${route}: canonical`).toBeDefined();
+       |                                                  ^
+    1212|         expect(urls, `${route}: og:url`).toEqual([decodeAttr(canonical…
+    1213|         withUrl += 1;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/dist/site-gerado.test.ts > Open Graph e Twitter card (RF-30, Decisões 1 e 9) > dist/og.png é um PNG de 
+1200x630
+AssertionError: dist/og.png ausente: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/dist/site-gerado.test.ts:1222:53
+    1220|   it('dist/og.png é um PNG de 1200x630', () => {
+    1221|     const path = join(distDir, 'og.png');
+    1222|     expect(existsSync(path), 'dist/og.png ausente').toBe(true);
+       |                                                     ^
+    1223|     const bytes = readFileSync(path);
+    1224|     expect(bytes.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  5 failed | 69 passed (74)
+   Start at  15:59:45
+   Duration  650ms (transform 152ms, setup 0ms, import 291ms, tests 462ms, environment 0ms)
+
+EXIT=1
+```
+
+### 3. Build e asserções verdes (estado final)
+
+`npm run build:pipeline` (saída literal, com a listagem de carimbos; `dist/og.png` e `public/og.png` com 32720 bytes).
+
+Arquivo-fonte: `build.txt`
+
+```text
+
+> haroldo-page@0.1.0 build:pipeline
+> vitest run tests/content && tinacms build --skip-cloud-checks && astro check && astro build
+
+
+ RUN  v4.1.11 S:/Projetos/academic_page/haroldo
+
+
+ Test Files  7 passed (7)
+      Tests  166 passed (166)
+   Start at  16:15:00
+   Duration  1.05s (transform 1.94s, setup 0ms, import 3.16s, tests 124ms, environment 1ms)
+
+Starting Tina build
+│
+○  Tina build complete ───────────────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                                                 │
+│  🦙 Tina Config                                                                                                 │
+│     API url:            https://content.tinajs.io/4.1/content/8be98053-68c3-4262-b7bd-dd1286e1c7ad/github/main  │
+│                                                                                                                 │
+│  🤖 Auto-generated files                                                                                        │
+│     GraphQL Client:     tina/__generated__/client.ts                                                            │
+│     Typescript Types:   tina/__generated__/types.ts                                                             │
+│     Static HTML file:   public/admin/index.html                                                                 │
+│                                                                                                                 │
+│                                                                                                                 │
+├─────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+16:15:33 [content] Syncing content
+16:15:33 [content] Synced content
+16:15:33 [types] Generated 441ms
+16:15:33 [check] Getting diagnostics for Astro files in S:\Projetos\academic_page\haroldo...
+Result (117 files): 
+- 0 errors
+- 0 warnings
+- 0 hints
+
+16:15:44 [content] Syncing content
+16:15:44 [content] Synced content
+16:15:44 [types] Generated 437ms
+16:15:44 [build] output: "static"
+16:15:44 [build] mode: "static"
+16:15:44 [build] directory: S:\Projetos\academic_page\haroldo\dist\
+16:15:44 [build] Collecting build info...
+16:15:44 [build] ✓ Completed in 479ms.
+16:15:44 [build] Building static entrypoints...
+16:15:44 [WARN] [vite] [lightningcss minify] 'global' is not recognized as a valid pseudo-class. Did you mean '::global' (pseudo-element) or is this a typo?
+25 |  }
+26 |  
+27 |  .carrossel[data-astro-cid-bkddzv6o]:not(:global(.pronto)) .miniatura[data-astro-cid-bkddzv6o] {
+   |                                                  ^
+28 |    opacity: 1;
+29 |  }
+16:15:44 [vite] ✓ built in 405ms
+16:15:45 [vite] ✓ built in 79ms
+16:15:45 [build] Rearranging server assets...
+
+ generating static routes 
+16:15:45   ├─ /404.html (+12ms) 
+16:15:45   ├─ /en/404/index.html (+3ms) 
+16:15:45   ├─ /en/about/index.html (+6ms) 
+16:15:45   ├─ /en/outreach/ifma-pedreiras/index.html (+3ms) 
+16:15:45   ├─ /en/outreach/ufma-bacabal/index.html (+1ms) 
+16:15:45   ├─ /en/outreach/index.html (+4ms) 
+16:15:45   ├─ /en/publications/index.html (+6ms) 
+16:15:45   ├─ /en/research/index.html (+5ms) 
+16:15:45   ├─ /en/teaching/fisica-moderna/index.html (+14ms) 
+16:15:45   ├─ /en/teaching/mecanica-classica/index.html (+3ms) 
+16:15:45   ├─ /en/teaching/index.html (+6ms) 
+16:15:45   ├─ /en/index.html (+18ms) 
+16:15:45   ├─ /ensino/fisica-moderna/index.html (+2ms) 
+16:15:45   ├─ /ensino/mecanica-classica/index.html (+2ms) 
+16:15:45   ├─ /ensino/index.html (+3ms) 
+16:15:45   ├─ /extensao/ifma-pedreiras/index.html (+2ms) 
+16:15:45   ├─ /extensao/ufma-bacabal/index.html (+1ms) 
+16:15:45   ├─ /extensao/index.html (+2ms) 
+16:15:45   ├─ /pesquisa/index.html (+2ms) 
+16:15:45   ├─ /publicacoes/index.html (+3ms) 
+16:15:45   ├─ /sobre/index.html (+4ms) 
+16:15:45   ├─ /index.html (+3ms) 
+16:15:45 ✓ Completed in 146ms.
+
+16:15:45 [build] ✓ Completed in 693ms.
+16:15:45 [@astrojs/sitemap] `sitemap-index.xml` created at `dist`
+16:15:45 [build] 22 page(s) built in 1.20s
+16:15:45 [build] Complete!
+EXIT=0
+
+FullName                                          Length LastWriteTime      
+--------                                          ------ -------------      
+S:\Projetos\academic_page\haroldo\dist\og.png      32720 02/12/2026 15:59:14
+S:\Projetos\academic_page\haroldo\dist\index.html   9395 02/12/2026 16:15:45
+S:\Projetos\academic_page\haroldo\dist\404.html    10374 02/12/2026 16:15:45
+S:\Projetos\academic_page\haroldo\public\og.png    32720 02/12/2026 15:59:14
+```
+
+`npm run test:dist`.
+
+Arquivo-fonte: `test-dist.txt`
+
+```text
+
+> haroldo-page@0.1.0 test:dist
+> vitest run -c vitest.dist.config.ts
+
+
+ RUN  v4.1.11 S:/Projetos/academic_page/haroldo
+
+
+ Test Files  2 passed (2)
+      Tests  74 passed (74)
+   Start at  16:15:46
+   Duration  642ms (transform 140ms, setup 0ms, import 275ms, tests 493ms, environment 0ms)
+
+EXIT=0
+```
+
+### 4. `<head>` de `/`, `/en/teaching/` e `/404.html` (passo 6)
+
+`grep -o` sobre `dist/index.html`, `dist/en/teaching/index.html` e `dist/404.html` (a 404 sem `og:url`).
+
+Arquivo-fonte: `head.txt`
+
+```text
+== dist/index.html
+<meta name="description" content="Site acadêmico do Prof. Haroldo Cilas Duarte Lima Junior, Professor Adjunto A do Departamento de Física da UFMA.">
+<meta property="og:title" content="Prof. Haroldo C. D. Lima Junior">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://haroldo-page.and-near.workers.dev/">
+<meta property="og:description" content="Site acadêmico do Prof. Haroldo Cilas Duarte Lima Junior, Professor Adjunto A do Departamento de Física da UFMA.">
+<meta property="og:image" content="https://haroldo-page.and-near.workers.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://haroldo-page.and-near.workers.dev/">
+== dist/en/teaching/index.html
+<meta name="description" content="Courses taught by Prof. Haroldo Lima Junior at UFMA, ongoing and past, with syllabus, lectures, problem sheets and materials.">
+<meta property="og:title" content="Teaching — Haroldo Lima Junior">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://haroldo-page.and-near.workers.dev/en/teaching/">
+<meta property="og:description" content="Courses taught by Prof. Haroldo Lima Junior at UFMA, ongoing and past, with syllabus, lectures, problem sheets and materials.">
+<meta property="og:image" content="https://haroldo-page.and-near.workers.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://haroldo-page.and-near.workers.dev/en/teaching/">
+== dist/404.html
+<meta name="description" content="Página não encontrada no site do Prof. Haroldo Lima Junior, com a lista de todas as páginas do site.">
+<meta property="og:title" content="Página não encontrada — Haroldo Lima Junior">
+<meta property="og:type" content="website">
+<meta property="og:description" content="Página não encontrada no site do Prof. Haroldo Lima Junior, com a lista de todas as páginas do site.">
+<meta property="og:image" content="https://haroldo-page.and-near.workers.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+```
+
+### 5. Canários (cada um com build novo e `test:dist`; `BaseLayout.astro` e `public/og.png` desfeitos por edição/cópia, nunca por `git checkout`)
+
+Canário A (asserção 3): `og:image` com `absolute('/og.jpg')`. `test:dist`:
+
+Arquivo-fonte: `canarioA-test.txt`
+
+```text
+
+> haroldo-page@0.1.0 test:dist
+> vitest run -c vitest.dist.config.ts
+
+
+ RUN  v4.1.11 S:/Projetos/academic_page/haroldo
+
+ ❯ tests/dist/site-gerado.test.ts (64 tests | 1 failed) 296ms
+     × og:image é a URL absoluta de /og.png em toda página 7ms
+node.exe : 
+No linha:1 caractere:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/dist/site-gerado.test.ts > Open Graph e Twitter card (RF-30, Decisões 1 e 9) > og:image é a URL absoluta 
+de /og.png em toda página
+AssertionError: \404.html: expected [ Array(1) ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+-   "https://haroldo-page.and-near.workers.dev/og.png",
++   "https://haroldo-page.and-near.workers.dev/og.jpg",
+  ]
+
+ ❯ tests/dist/site-gerado.test.ts:1193:94
+    1191|     const expected = new URL('/og.png', siteConfig.siteUrl).href;
+    1192|     for (const file of files) {
+    1193|       expect(metaValues(readFileSync(file, 'utf-8'), 'og:image'), file…
+       |                                                                                              ^
+    1194|         expected,
+    1195|       ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 73 passed (74)
+   Start at  16:02:04
+   Duration  638ms (transform 131ms, setup 0ms, import 278ms, tests 469ms, environment 0ms)
+
+EXIT=1
+```
+
+Build do canário A:
+
+Arquivo-fonte: `canarioA-build-exit.txt`
+
+```text
+16:02:02 [build] 22 page(s) built in 1.25s
+EXIT=0
+```
+
+Canário B (asserção 4): `og:url` com `canonical ?? ''`, emitido também nas 404. `test:dist`:
+
+Arquivo-fonte: `canarioB-test.txt`
+
+```text
+
+> haroldo-page@0.1.0 test:dist
+> vitest run -c vitest.dist.config.ts
+
+
+ RUN  v4.1.11 S:/Projetos/academic_page/haroldo
+
+ ❯ tests/dist/site-gerado.test.ts (64 tests | 1 failed) 293ms
+     × og:url é igual ao canonical fora das 404 e não existe nas duas 404 6ms
+node.exe : 
+No linha:1 caractere:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/dist/site-gerado.test.ts > Open Graph e Twitter card (RF-30, Decisões 1 e 9) > og:url é igual ao 
+canonical fora das 404 e não existe nas duas 404
+AssertionError: \404.html: og:url na 404: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/dist/site-gerado.test.ts:1207:56
+    1205|       const urls = metaValues(html, 'og:url');
+    1206|       if (is404(file)) {
+    1207|         expect(urls.length, `${route}: og:url na 404`).toBe(0);
+       |                                                        ^
+    1208|         without += 1;
+    1209|       } else {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 73 passed (74)
+   Start at  16:03:03
+   Duration  630ms (transform 127ms, setup 0ms, import 274ms, tests 467ms, environment 0ms)
+
+EXIT=1
+```
+
+Build do canário B:
+
+Arquivo-fonte: `canarioB-build-exit.txt`
+
+```text
+16:03:01 [build] 22 page(s) built in 1.27s
+EXIT=0
+```
+
+Canário C (asserção 1): `<meta property="og:type">` duplicada. `test:dist`:
+
+Arquivo-fonte: `canarioC-test.txt`
+
+```text
+
+> haroldo-page@0.1.0 test:dist
+> vitest run -c vitest.dist.config.ts
+
+
+ RUN  v4.1.11 S:/Projetos/academic_page/haroldo
+
+ ❯ tests/dist/site-gerado.test.ts (64 tests | 2 failed) 297ms
+     × toda página fora de admin/ tem exatamente uma de cada tag 6ms
+     × og:title e og:description espelham <title> e a description; og:type e twitter:card são fixos 3ms
+node.exe : 
+No linha:1 caractere:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/dist/site-gerado.test.ts > Open Graph e Twitter card (RF-30, Decisões 1 e 9) > toda página fora de admin/ 
+tem exatamente uma de cada tag
+AssertionError: \404.html: og:type: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ tests/dist/site-gerado.test.ts:1170:86
+    1168|       const html = readFileSync(file, 'utf-8');
+    1169|       for (const key of ['og:title', 'og:type', 'og:description', 'og:…
+    1170|         expect(metaValues(html, key).length, `${file.replace(distDir, …
+       |                                                                                      ^
+    1171|       }
+    1172|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/dist/site-gerado.test.ts > Open Graph e Twitter card (RF-30, Decisões 1 e 9) > og:title e og:description 
+espelham <title> e a description; og:type e twitter:card são fixos
+AssertionError: \404.html: og:type: expected [ 'website', 'website' ] to deeply equal [ 'website' ]
+
+- Expected
++ Received
+
+  [
+    "website",
++   "website",
+  ]
+
+ ❯ tests/dist/site-gerado.test.ts:1183:64
+    1181|         metaValues(html, 'description'),
+    1182|       );
+    1183|       expect(metaValues(html, 'og:type'), `${route}: og:type`).toEqual…
+       |                                                                ^
+    1184|       expect(metaValues(html, 'twitter:card'), `${route}: twitter:card…
+    1185|         'summary_large_image',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 72 passed (74)
+   Start at  16:04:03
+   Duration  645ms (transform 138ms, setup 0ms, import 286ms, tests 473ms, environment 0ms)
+
+EXIT=1
+```
+
+Build do canário C:
+
+Arquivo-fonte: `canarioC-build-exit.txt`
+
+```text
+16:04:01 [build] 22 page(s) built in 1.27s
+EXIT=0
+```
+
+Canário D (asserção 2): `og:description` com valor fixo `x`. `test:dist`:
+
+Arquivo-fonte: `canarioD-test.txt`
+
+```text
+
+> haroldo-page@0.1.0 test:dist
+> vitest run -c vitest.dist.config.ts
+
+
+ RUN  v4.1.11 S:/Projetos/academic_page/haroldo
+
+ ❯ tests/dist/site-gerado.test.ts (64 tests | 1 failed) 305ms
+     × og:title e og:description espelham <title> e a description; og:type e twitter:card são fixos 7ms
+node.exe : 
+No linha:1 caractere:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/dist/site-gerado.test.ts > Open Graph e Twitter card (RF-30, Decisões 1 e 9) > og:title e og:description 
+espelham <title> e a description; og:type e twitter:card são fixos
+AssertionError: \404.html: og:description: expected [ 'x' ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+-   "Página não encontrada no site do Prof. Haroldo Lima Junior, com a lista de todas as páginas do site.",
++   "x",
+  ]
+
+ ❯ tests/dist/site-gerado.test.ts:1180:78
+    1178|       const route = file.replace(distDir, '');
+    1179|       expect(metaValues(html, 'og:title'), `${route}: og:title`).toEqu…
+    1180|       expect(metaValues(html, 'og:description'), `${route}: og:descrip…
+       |                                                                              ^
+    1181|         metaValues(html, 'description'),
+    1182|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 73 passed (74)
+   Start at  16:05:04
+   Duration  643ms (transform 134ms, setup 0ms, import 282ms, tests 480ms, environment 0ms)
+
+EXIT=1
+```
+
+Build do canário D:
+
+Arquivo-fonte: `canarioD-build-exit.txt`
+
+```text
+16:05:02 [build] 22 page(s) built in 1.28s
+EXIT=0
+```
+
+Canário E (asserção 5): cópia de `public/og.png` com 1 byte do IHDR alterado (largura 1200 -> 1201), restaurada depois pela cópia original (SHA-256 conferido no relatório). `test:dist`:
+
+Arquivo-fonte: `canarioE-test.txt`
+
+```text
+
+> haroldo-page@0.1.0 test:dist
+> vitest run -c vitest.dist.config.ts
+
+
+ RUN  v4.1.11 S:/Projetos/academic_page/haroldo
+
+ ❯ tests/dist/site-gerado.test.ts (64 tests | 1 failed) 314ms
+     × dist/og.png é um PNG de 1200x630 6ms
+node.exe : 
+No linha:1 caractere:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/dist/site-gerado.test.ts > Open Graph e Twitter card (RF-30, Decisões 1 e 9) > dist/og.png é um PNG de 
+1200x630
+AssertionError: largura: expected 1201 to be 1200 // Object.is equality
+
+- Expected
++ Received
+
+- 1200
++ 1201
+
+ ❯ tests/dist/site-gerado.test.ts:1226:47
+    1224|     expect(bytes.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0…
+    1225|     expect(bytes.subarray(12, 16).toString('latin1')).toBe('IHDR');
+    1226|     expect(bytes.readUInt32BE(16), 'largura').toBe(1200);
+       |                                               ^
+    1227|     expect(bytes.readUInt32BE(20), 'altura').toBe(630);
+    1228|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 73 passed (74)
+   Start at  16:06:04
+   Duration  659ms (transform 158ms, setup 0ms, import 293ms, tests 493ms, environment 0ms)
+
+EXIT=1
+```
+
+Build do canário E:
+
+Arquivo-fonte: `canarioE-build-exit.txt`
+
+```text
+16:06:02 [build] 22 page(s) built in 1.27s
+EXIT=0
+```
+
+### 6. Portão (depois da última edição de código, e do build final da seção 3)
+
+`npm run lint`.
+
+Arquivo-fonte: `lint.txt`
+
+```text
+
+> haroldo-page@0.1.0 lint
+> eslint .
+
+EXIT=0
+```
+
+`npm run format:check`.
+
+Arquivo-fonte: `format.txt`
+
+```text
+
+> haroldo-page@0.1.0 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+EXIT=0
+```
+
+`npm run test:coverage`.
+
+Arquivo-fonte: `coverage.txt`
+
+```text
+
+> haroldo-page@0.1.0 test:coverage
+> vitest run --coverage
+
+
+ RUN  v4.1.11 S:/Projetos/academic_page/haroldo
+      Coverage enabled with v8
+
+
+ Test Files  27 passed (27)
+      Tests  538 passed (538)
+   Start at  16:14:56
+   Duration  1.76s (transform 5.10s, setup 0ms, import 9.88s, tests 490ms, environment 4ms)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |     100 |    99.64 |     100 |     100 |                   
+ src/lib           |     100 |     99.6 |     100 |     100 |                   
+  orcid.ts         |     100 |    98.41 |     100 |     100 | 147               
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 100% ( 459/459 )
+Branches     : 99.64% ( 278/279 )
+Functions    : 100% ( 134/134 )
+Lines        : 100% ( 400/400 )
+================================================================================
+EXIT=0
+```
+
+### 7. Arquivos tocados
+
+`file`, mojibake, contagem de linhas (`BaseLayout.astro` passa de 150 linhas, aceito pelo PRD v0.1.71) e `git status`/`git diff --stat` (o plano consta como modificado por causa desta Evidência e das decisões do orquestrador anteriores ao despacho).
+
+Arquivo-fonte: `final-checks.txt`
+
+```text
+--- file
+src/layouts/BaseLayout.astro:   JavaScript source, Unicode text, UTF-8 text
+tests/dist/site-gerado.test.ts: JavaScript source, Unicode text, UTF-8 text
+public/og.png:                  PNG image data, 1200 x 630, 8-bit/color RGB, non-interlaced
+--- mojibake (esperado 0 por arquivo)
+src/layouts/BaseLayout.astro: 0
+tests/dist/site-gerado.test.ts: 0
+--- wc -l
+  161 src/layouts/BaseLayout.astro
+ 1229 tests/dist/site-gerado.test.ts
+ 1390 total
+--- git status
+ M plans/fase-5-polimento-e-entrega/078-open-graph-e-twitter-card.md
+ M src/layouts/BaseLayout.astro
+ M tests/dist/site-gerado.test.ts
+?? public/og.png
+--- git diff --stat
+ src/layouts/BaseLayout.astro   | 23 ++++++++----
+ tests/dist/site-gerado.test.ts | 84 +++++++++++++++++++++++++++++++++++++++++-
+ 2 files changed, 99 insertions(+), 8 deletions(-)
+```
+
+### Correções do ciclo 1
+
+- `src/layouts/BaseLayout.astro`: o comentário das tags passou a citar `RF-30, sabatina "Lacunas da auditoria de qualidade", Decisões 1 e 9` (item 1 da revisão); o `prettier --write` quebrou a linha longa em bloco `{ /* ... */ }`.
+- Blocos recapturados depois da edição: seção 3 (`build.txt`, `test-dist.txt`), seção 4 (`head.txt`), seção 6 (`lint.txt`, `format.txt`, `coverage.txt`) e seção 7 (`final-checks.txt`). Os canários da seção 5 não foram refeitos: a mudança é só de comentário.
+
+### 8. O que NÃO foi rodado
+
+- Aprovação final da imagem pelo stakeholder e abertura de `public/og.png` (orquestrador).
+- `curl` do `/og.png` e do `<head>` em produção, push, Workers Builds e CI (orquestrador).
+- Verificação independente pelo `triage-runner` e revisão pelo `code-reviewer`.
+- `node scripts/auditar-dependencias.mjs` (portão do `triage-runner`).
+- Nenhuma prévia de compartilhamento em validador de terceiros (o `robots.txt` está em `Disallow: /`).

@@ -19,10 +19,12 @@
  *                 fixas por idioma, 1 a 160 caracteres em toda página, plano 076, Decisões 2 e 9) também.
  *                 RF-30 (description da disciplina e do item de Extensão, regra de idioma da
  *                 Decisão 6, plano 077) também.
+ *                 RF-30 (Open Graph, Twitter card e `dist/og.png` 1200x630, plano 078,
+ *                 Decisões 1 e 9) também.
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-09-23
  *  Atualizado em: 2026-12-02
- *  Versão       : 0.8.0
+ *  Versão       : 0.9.0
  *
  *  Dependências : vitest, gray-matter, node:fs, node:path, node:zlib, src/lib/courses.ts,
  *                 src/i18n, src/lib/routes.ts, src/lib/text.ts
@@ -1143,5 +1145,85 @@ describe('description da disciplina e da Extensão (RF-30, Decisão 6)', () => {
     }
     expect(checkedCourses, 'nenhuma rota EN de disciplina conferida').toBeGreaterThan(0);
     expect(checkedPosts, 'nenhuma rota EN de Extensão conferida').toBeGreaterThan(0);
+  });
+});
+
+describe('Open Graph e Twitter card (RF-30, Decisões 1 e 9)', () => {
+  const files = listSiteHtmlFiles();
+  const is404 = (file: string) => file.replace(/\\/g, '/').endsWith('/404.html');
+
+  /** Valores (decodificados) do `content` das `<meta>` cuja chave é `key`, por `property` ou `name`. */
+  const metaValues = (html: string, key: string) =>
+    [...html.matchAll(/<meta\b[^>]*>/g)]
+      .map((m) => m[0])
+      .filter((tag) => tag.includes(`property="${key}"`) || tag.includes(`name="${key}"`))
+      .map((tag) => decodeAttr(/content="([^"]*)"/.exec(tag)?.[1] ?? ''));
+
+  /** Texto decodificado do `<title>`. */
+  const titleOf = (html: string) => decodeAttr(/<title>([^<]*)<\/title>/.exec(html)?.[1] ?? '');
+
+  it('toda página fora de admin/ tem exatamente uma de cada tag', () => {
+    expect(files.length, 'nenhuma página em dist/').toBeGreaterThan(0);
+    for (const file of files) {
+      const html = readFileSync(file, 'utf-8');
+      for (const key of ['og:title', 'og:type', 'og:description', 'og:image', 'twitter:card']) {
+        expect(metaValues(html, key).length, `${file.replace(distDir, '')}: ${key}`).toBe(1);
+      }
+    }
+  });
+
+  it('og:title e og:description espelham <title> e a description; og:type e twitter:card são fixos', () => {
+    for (const file of files) {
+      const html = readFileSync(file, 'utf-8');
+      const route = file.replace(distDir, '');
+      expect(metaValues(html, 'og:title'), `${route}: og:title`).toEqual([titleOf(html)]);
+      expect(metaValues(html, 'og:description'), `${route}: og:description`).toEqual(
+        metaValues(html, 'description'),
+      );
+      expect(metaValues(html, 'og:type'), `${route}: og:type`).toEqual(['website']);
+      expect(metaValues(html, 'twitter:card'), `${route}: twitter:card`).toEqual([
+        'summary_large_image',
+      ]);
+    }
+  });
+
+  it('og:image é a URL absoluta de /og.png em toda página', () => {
+    const expected = new URL('/og.png', siteConfig.siteUrl).href;
+    for (const file of files) {
+      expect(metaValues(readFileSync(file, 'utf-8'), 'og:image'), file.replace(distDir, '')).toEqual([
+        expected,
+      ]);
+    }
+  });
+
+  it('og:url é igual ao canonical fora das 404 e não existe nas duas 404', () => {
+    let withUrl = 0;
+    let without = 0;
+    for (const file of files) {
+      const html = readFileSync(file, 'utf-8');
+      const route = file.replace(distDir, '');
+      const urls = metaValues(html, 'og:url');
+      if (is404(file)) {
+        expect(urls.length, `${route}: og:url na 404`).toBe(0);
+        without += 1;
+      } else {
+        const canonical = /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1];
+        expect(canonical, `${route}: canonical`).toBeDefined();
+        expect(urls, `${route}: og:url`).toEqual([decodeAttr(canonical as string)]);
+        withUrl += 1;
+      }
+    }
+    expect(without, 'as duas 404').toBe(2);
+    expect(withUrl, 'nenhuma página com og:url').toBeGreaterThan(0);
+  });
+
+  it('dist/og.png é um PNG de 1200x630', () => {
+    const path = join(distDir, 'og.png');
+    expect(existsSync(path), 'dist/og.png ausente').toBe(true);
+    const bytes = readFileSync(path);
+    expect(bytes.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+    expect(bytes.subarray(12, 16).toString('latin1')).toBe('IHDR');
+    expect(bytes.readUInt32BE(16), 'largura').toBe(1200);
+    expect(bytes.readUInt32BE(20), 'altura').toBe(630);
   });
 });
