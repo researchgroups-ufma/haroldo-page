@@ -1,6 +1,6 @@
 # Plano 075 — `/admin` fora da indexação por um bloco próprio no `_headers` (RF-30, Decisão 8)
 
-**Status:** TODO
+**Status:** DONE
 **RFs cobertos:** **RF-30** (`/admin` fora da indexação); sabatina "Lacunas da auditoria de qualidade", Decisão 5, item 1, corrigida pela Decisão 8; §12 fase 5, item "SEO completo" (parte `/admin`; o item fecha com 076, 077 e 078)
 **Depende de:** nenhum
 **Modelo recomendado:** sonnet
@@ -97,7 +97,7 @@ Atualize o cabeçalho §10.1 do teste (Descrição, `Atualizado em`, `Versão`).
 - [x] Teste "o noindex do /admin/* não depende do /*" verde, e os canários A e B vermelhos
 - [x] `robots.txt` intocado, sem `Disallow: /admin/`
 - [x] Prova local do passo 5 colada, ou o bloqueio dela registrado
-- [ ] `curl` de produção em `/admin/index.html` com `x-robots-tag` (orquestrador)
+- [x] `curl` de produção em `/admin/index.html` com `x-robots-tag` (orquestrador)
 - [x] `lint`, `format:check`, `test:coverage`, `build:pipeline`, `test:dist` verdes, com saída colada
 - [x] TSDoc em `parseHeadersFile`
 
@@ -840,7 +840,7 @@ Disallow: /
 
 **Cabeçalho §10.1:** o trecho da Descrição sobre o menu do celular cobre a omissão do commit `2dcd34f`, em que o teste do menu entrou sem atualizar o cabeçalho.
 
-**Não rodado:** o `curl.exe -sI` em `https://haroldo-page.and-near.workers.dev/admin/index.html` e em `/admin/` (do orquestrador, depois do push e do Workers Builds verde); `npm audit`, `astro check` avulso, revisão e verificação independente (triage-runner). Não commitado; `Status:` segue `TODO`.
+**Rodado pelo orquestrador depois do push:** o `curl` de produção está na seção "Do orquestrador", abaixo.
 
 **Observação do passo 5 (dedução, não medição em produção):** no `wrangler dev` local, `/admin/index.html` devolveu `307` para `/admin/` com `x-robots-tag: noindex`, e `/admin/` devolveu `200` com `x-robots-tag: noindex`; `/sobre/` não trouxe o cabeçalho. O valor repetido (`noindex, noindex`) só apareceria com os dois blocos ativos, o que esta prova local deliberadamente evitou; fica para o `curl` de produção.
 
@@ -870,4 +870,55 @@ OK dist-final.txt
 DIVERGENTES: 0
 BOM no plano:
 0
+```
+
+### Do orquestrador (2026-12-02)
+
+Verificação independente (`triage-runner`, depois da última edição do ciclo 1): `lint`, `format:check`,
+`test:coverage` (529), `build:pipeline`, `test:dist` (63) e o portão `node scripts/auditar-dependencias.mjs`,
+todos `EXIT=0` (`scratchpad\075\triage2\`). Revisão: REPROVADO no ciclo 0 (espaço apagado no TSDoc de
+`isAdminFile`, fora do escopo; asserção intermediária tautológica no teste 2), APROVADO no ciclo 1.
+Trabalho em `bd20025`; push com `0b2929b`.
+
+**CI no SHA empurrado (`0b2929b`):**
+
+```
+$ gh api repos/researchgroups-ufma/haroldo-page/commits/0b2929b773549839b070d01c2dba26a23454ad11/check-runs
+Workers Builds: haroldo-page	completed	success	2026-12-02T17:22:56Z
+auditoria	completed	success	2026-12-02T17:20:09Z
+qualidade	completed	success	2026-12-02T17:20:50Z
+```
+
+**`curl` de produção** (Workers Version ID `d7653dc4-71bd-4a35-8f69-0453daa67a85`). Os dois blocos casam a URL
+e o cabeçalho sai **repetido em duas linhas**, não unido por vírgula; os dois formatos valem:
+
+```
+# 2026-12-02 14:23:22 -03:00 — produção, HEAD 0b2929b, Workers Version ID d7653dc4-71bd-4a35-8f69-0453daa67a85
+$ curl.exe -sI https://haroldo-page.and-near.workers.dev/admin/index.html
+HTTP/1.1 307 Temporary Redirect
+Date: Wed, 02 Dec 2026 17:23:14 GMT
+Connection: keep-alive
+Location: /admin/
+x-robots-tag: noindex
+x-robots-tag: noindex
+Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=xHxAkmVYjPPGbP03TDppH0EuAI47i1bl08ZhY1p6VKviy5R71y7BYxZVZhpNebZvZ%2F%2BgKShUeWh1spK11snV1r0kgzejaQf%2BDTIB7fJe1%2FWuB7ltYXkaCZTUGPkNO%2Bvtb%2BAr4P67iC2DM%2BVlXF%2BEn%2B2XCDw%3D"}]}
+Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+Server: cloudflare
+CF-RAY: a63c04b01da516b3-GRU
+alt-svc: h3=":443"; ma=86400
+
+$ curl.exe -sI https://haroldo-page.and-near.workers.dev/admin/
+HTTP/1.1 200 OK
+Date: Wed, 02 Dec 2026 17:23:15 GMT
+Content-Type: text/html
+Connection: keep-alive
+CF-Cache-Status: MISS
+Cache-Control: public, max-age=0, must-revalidate
+x-robots-tag: noindex
+x-robots-tag: noindex
+Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=Dlwj2TU31bf6jES2KaX%2FseXC03EgwhgVJ3O0vYbzsOaWWBwyN%2FOwlWgzz1370nzOshzQ%2B6clO28kcs5II4B%2Bog8CeyiVtIFBKZ1LQsPH334gom4p0aMo%2FZ2Sew5HrZ4DQPLyxX%2BjUUCu%2B34txDYNyc67bfw%3D"}]}
+Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+Server: cloudflare
+CF-RAY: a63c04b1bc53c8ae-GRU
+alt-svc: h3=":443"; ma=86400
 ```

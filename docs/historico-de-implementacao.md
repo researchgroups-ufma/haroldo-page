@@ -275,3 +275,7 @@ Uma entrada por plano promovido a DONE, a partir do 074, sempre no fim desta se�
 - **2026-12-02 — 027 e 029 CANCELADOS** (decisão do dono do produto, PRD v0.1.83): o professor já entra no `/admin` com conta
   própria de EDITOR, criada fora do 027, e o ciclo não será cronometrado. Saem os itens 11–13 do §12 da fase 5 (21 → 18); a
   M-02 fica no §3.3 sem medição e sai do critério da fase. Primeiro uso do `Status: CANCELADO` (regra no `plans/README.md`).
+
+- **2026-12-02 — 075 DONE** (`bd20025`): bloco `/admin/*` com `X-Robots-Tag: noindex` no `_headers`, que fica quando o `/*`
+  perder o seu (Decisão 8), e `parseHeadersFile` no teste de `dist`, para o 082 e o 084. Em produção o cabeçalho sai repetido
+  em duas linhas, não unido por vírgula. Não fecha sozinho item do §12 (SEO fecha com 076–078). Dois ciclos de revisão.
