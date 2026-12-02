@@ -287,3 +287,7 @@ Uma entrada por plano promovido a DONE, a partir do 074, sempre no fim desta se�
 - **2026-12-02 — 077 DONE** (`dc955dd`): `metaDescription` em `src/lib/text.ts` (primeiro candidato com texto,
   espaços normalizados, corte em fim de palavra até 160 com `…`) e a description da disciplina e do item de Extensão;
   na rota EN, sem campo `en`, o texto em inglês da página-mãe, nunca o PT do item (Decisão 6). Dois ciclos de revisão.
+
+- **2026-12-02 — 078 DONE** (`6b19dc3`): `og:title`, `og:type`, `og:url` (fora das 404), `og:description`, `og:image`
+  e `twitter:card=summary_large_image` no `BaseLayout`; `public/og.png` 1200×630 centralizada, aprovada pelo dono do
+  produto, gerada por Edge headless. Fecha o item "SEO completo" do §12 da fase 5 (075–078). Dois ciclos de revisão.

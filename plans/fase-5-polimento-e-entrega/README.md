@@ -5,7 +5,7 @@
 > é o campo `Status:` de cada um. Este arquivo existe para o que não cabe em nenhum dos dois: a
 > ordem, o paralelismo e as armadilhas.
 
-Última atualização: 2026-12-02 — 077 DONE (`dc955dd`): description da disciplina e do item de Extensão por `metaDescription`, sem texto PT na rota EN, conferida em produção; próximo: 078.
+Última atualização: 2026-12-02 — 078 DONE (`6b19dc3`): Open Graph e Twitter card em toda página, `og.png` centralizada aprovada pelo stakeholder e servida em produção; fecha o item "SEO completo" do §12 (1/18); próximo: 079.
 
 **A fase está parcialmente fatiada.** Têm plano só os itens da auditoria de qualidade de 2026-10-12
 (075–085, sabatina
@@ -26,7 +26,7 @@ atingidas.*
 | 075 | `/admin` fora da indexação por bloco próprio no `_headers` (RF-30, Decisão 8) | ✅ DONE | agente (sonnet) | implementer | `bd20025` |
 | 076 | Meta description das páginas fixas (RF-30, Decisões 2 e 9) | ✅ DONE | agente (sonnet); textos revisados pelo stakeholder | implementer | `0b2929b` |
 | 077 | Meta description da disciplina e do item de Extensão (RF-30, Decisão 6) | ✅ DONE | agente (sonnet) | implementer | `dc955dd` |
-| 078 | Open Graph, Twitter card e `public/og.png` (RF-30, Decisões 1 e 9) | ⬜ TODO | agente (sonnet) + orquestrador (imagem, produção) | implementer | — |
+| 078 | Open Graph, Twitter card e `public/og.png` (RF-30, Decisões 1 e 9) | ✅ DONE | agente (sonnet) + orquestrador (imagem, produção) | implementer | `6b19dc3` |
 | 079 | JSON-LD `Person` + `WebSite` na Home (RF-38, Decisão 7) | ⬜ TODO | agente (sonnet) + orquestrador (validador) | implementer | — |
 | 080 | Variantes WebP de `/uploads` com `sharp` e o retrato (Decisão 3) | ⬜ TODO | agente (sonnet) + orquestrador (navegador, §7.2) | implementer | — |
 | 081 | Variantes WebP nas demais `<img>` (Decisão 3) | ⬜ TODO | agente (sonnet) + orquestrador (navegador, Lighthouse) | implementer | — |

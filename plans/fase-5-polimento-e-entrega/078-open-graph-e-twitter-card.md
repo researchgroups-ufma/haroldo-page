@@ -1,6 +1,6 @@
 # Plano 078 — Open Graph, Twitter card e a imagem fixa `public/og.png` (RF-30, Decisões 1 e 9)
 
-**Status:** TODO
+**Status:** DONE
 **RFs cobertos:** **RF-30** (Open Graph e Twitter card com uma `og:image` fixa); sabatina "Lacunas da auditoria de qualidade", Decisões 1 e 9; §12 fase 5, item "SEO completo" (fecha com 075, 076 e 077 — o último dos quatro marca a caixa)
 **Depende de:** nenhum em código; a ordem o põe depois do 077 para o `og:description` já sair por página
 **Modelo recomendado:** sonnet
@@ -128,8 +128,8 @@ aprovação (ou as trocas pedidas, que reabrem o passo 1). Depois do push e do W
 - [x] `public/og.png` PNG 1200×630, com método de geração completo na Evidência
 - [x] As seis tags no `<head>`, com os valores da lista; 404 sem `og:url` (interpretação confirmada pelo orquestrador)
 - [x] Asserções 1–5 verdes; canários A e B vermelhos
-- [ ] Imagem aprovada pelo stakeholder (orquestrador)
-- [ ] `og.png` servida em produção com 200 (orquestrador)
+- [x] Imagem aprovada pelo stakeholder (orquestrador)
+- [x] `og.png` servida em produção com 200 (orquestrador)
 - [x] `lint`, `format:check`, `test:coverage`, `build:pipeline`, `test:dist` verdes, com saída colada
 
 ## Evidência
@@ -901,3 +901,57 @@ tests/dist/site-gerado.test.ts: 0
 - Verificação independente pelo `triage-runner` e revisão pelo `code-reviewer`.
 - `node scripts/auditar-dependencias.mjs` (portão do `triage-runner`).
 - Nenhuma prévia de compartilhamento em validador de terceiros (o `robots.txt` está em `Disallow: /`).
+
+### Do orquestrador (2026-12-02)
+
+**Imagem.** O stakeholder viu as duas prévias (bloco à esquerda e centralizado, geradas pelo método deste plano)
+e aprovou a **centralizada** antes do despacho (decisão registrada na seção "A imagem"). O `public/og.png`
+tem o SHA-256 da prévia aprovada (`095d1f4b…1a8e`), e o corpo servido em produção também (bloco abaixo).
+A prévia real de compartilhamento fica para depois da Q-05 (plano 085), com o `robots.txt` ainda em `Disallow: /`.
+
+Verificação independente (`triage-runner`, depois da última edição do ciclo 1): `lint`, `format:check`,
+`test:coverage` (538), `build:pipeline`, `test:dist` (74) e o portão `node scripts/auditar-dependencias.mjs`,
+todos `EXIT=0` (`scratchpad\078-triage2\`). Revisão: REPROVADO no ciclo 0 (comentário citava "Decisões 1 e 9"
+sem a sabatina, num arquivo em que "Decisão 9" já tinha outro sentido), APROVADO no ciclo 1. Trabalho e push em
+`6b19dc3`.
+
+**CI no SHA empurrado (`6b19dc3`):**
+
+```
+$ gh api repos/researchgroups-ufma/haroldo-page/commits/6b19dc3d05cbca924f1198cd35d6c9557227a0ff/check-runs
+build-de-deploy	completed	success	2026-12-02T19:30:15Z
+Workers Builds: haroldo-page	completed	success	2026-12-02T19:29:46Z
+qualidade	completed	success	2026-12-02T19:27:50Z
+auditoria	completed	success	2026-12-02T19:26:51Z
+```
+
+**Produção** (`curl` no Git Bash; a 404 medida num caminho inexistente, que é o que o visitante recebe):
+
+```
+# 2026-12-02 16:30:50 -0300 — produção, HEAD 6b19dc3
+$ curl.exe -sI https://haroldo-page.and-near.workers.dev/og.png
+HTTP/1.1 200 OK
+Content-Type: image/png
+$ sha256 do corpo servido
+095d1f4b18884ce0b87de21387e9d502d7e9c2de53dba92bb584fab6a9911a8e *-
+$ <head> de / (og:*, twitter:*)
+<meta property="og:title" content="Prof. Haroldo C. D. Lima Junior">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://haroldo-page.and-near.workers.dev/">
+<meta property="og:description" content="Site acadêmico do Prof. Haroldo Cilas Duarte Lima Junior, Professor Adjunto A do Departamento de Física da UFMA.">
+<meta property="og:image" content="https://haroldo-page.and-near.workers.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+$ <head> de /en/teaching/ (og:*, twitter:*)
+<meta property="og:title" content="Teaching — Haroldo Lima Junior">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://haroldo-page.and-near.workers.dev/en/teaching/">
+<meta property="og:description" content="Courses taught by Prof. Haroldo Lima Junior at UFMA, ongoing and past, with syllabus, lectures, problem sheets and materials.">
+<meta property="og:image" content="https://haroldo-page.and-near.workers.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+$ <head> de /pagina-que-nao-existe/ (og:*, twitter:*)
+<meta property="og:title" content="Página não encontrada — Haroldo Lima Junior">
+<meta property="og:type" content="website">
+<meta property="og:description" content="Página não encontrada no site do Prof. Haroldo Lima Junior, com a lista de todas as páginas do site.">
+<meta property="og:image" content="https://haroldo-page.and-near.workers.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+```
