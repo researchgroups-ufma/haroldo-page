@@ -28,8 +28,8 @@ atuacao:
     instituicao: Universidade Federal do Maranhão (UFMA) — Departamento de Física
     periodo: atual
 areas:
-  - nome: Teoria da Relatividade Geral e teorias alternativas de gravitação
   - nome: Sombras de buracos negros
+  - nome: Teoria da Relatividade Geral e teorias alternativas de gravitação
   - nome: Perturbações lineares em espaços-tempos curvos
   - nome: Forças de maré
 email: haroldo.lima@ufma.br
