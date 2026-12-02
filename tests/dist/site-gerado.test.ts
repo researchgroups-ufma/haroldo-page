@@ -17,13 +17,15 @@
  *                 plano 075, Decisão 8) e o menu do celular (um botão para o contêiner da
  *                 navegação e do seletor) também. RF-30 (description própria das sete páginas
  *                 fixas por idioma, 1 a 160 caracteres em toda página, plano 076, Decisões 2 e 9) também.
+ *                 RF-30 (description da disciplina e do item de Extensão, regra de idioma da
+ *                 Decisão 6, plano 077) também.
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-09-23
  *  Atualizado em: 2026-12-02
- *  Versão       : 0.7.0
+ *  Versão       : 0.8.0
  *
  *  Dependências : vitest, gray-matter, node:fs, node:path, node:zlib, src/lib/courses.ts,
- *                 src/i18n, src/lib/routes.ts
+ *                 src/i18n, src/lib/routes.ts, src/lib/text.ts
  *  Entradas     : os arquivos reais de `dist/` (gerado por `npm run build:pipeline`) e de
  *                 `content/{linhas-pesquisa,projetos,disciplinas,publicacoes}/`
  *  Saídas       : nenhuma — só asserções; a tabela rota → bytes gzip vai para `console.log`
@@ -49,7 +51,15 @@ import matter from 'gray-matter';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { courseSlug } from '../../src/lib/courses';
 import { strings } from '../../src/i18n';
-import { HTML_LANG, counterpartPath, coursePath, localeFromPath, routePath } from '../../src/lib/routes';
+import {
+  HTML_LANG,
+  counterpartPath,
+  coursePath,
+  localeFromPath,
+  postPath,
+  routePath,
+} from '../../src/lib/routes';
+import { metaDescription } from '../../src/lib/text';
 import { siteConfig } from '../../src/lib/config';
 
 const repoRoot = join(__dirname, '../..');
@@ -1038,5 +1048,100 @@ describe('description das páginas fixas (RF-30, Decisões 2 e 9)', () => {
       expect(found[0].length, `${route}: tamanho da description`).toBeGreaterThanOrEqual(1);
       expect(found[0].length, `${route}: tamanho da description`).toBeLessThanOrEqual(160);
     }
+  });
+});
+
+describe('description da disciplina e da Extensão (RF-30, Decisão 6)', () => {
+  const locales = ['pt', 'en'] as const;
+  type Loc = (typeof locales)[number];
+  /** Só os campos de texto que a regra lê; o resto do front matter não importa aqui. */
+  type FrontMatter = {
+    descricao?: string;
+    ementa?: string;
+    corpo?: string;
+    en?: { descricao?: string; ementa?: string; corpo?: string };
+  };
+
+  /** Todos os `content` de `<meta name="description">` do HTML, decodificados. */
+  const descriptionsOf = (html: string) =>
+    [...html.matchAll(/<meta name="description" content="([^"]*)"/g)].map((m) => decodeAttr(m[1]));
+
+  /** Os arquivos publicados de uma coleção de `content/`, com o front matter lido por gray-matter. */
+  const publishedOf = (collection: string) =>
+    listMarkdownFiles(join(contentDir, collection))
+      .map((file) => ({ file, slug: courseSlug(file), data: matter.read(file).data as FrontMatter & { publicado?: boolean } }))
+      .filter(({ data }) => data.publicado === true);
+
+  /** Textos candidatos da regra: o campo do idioma da rota, e nunca o PT na rota EN (Decisão 6). */
+  const courseCandidates = (data: FrontMatter, locale: Loc) =>
+    locale === 'en' ? [data.en?.descricao, data.en?.ementa] : [data.descricao, data.ementa];
+  const postCandidates = (data: FrontMatter, locale: Loc) => [
+    locale === 'en' ? data.en?.corpo : data.corpo,
+  ];
+
+  const readMeta = (route: string) =>
+    descriptionsOf(readFileSync(join(distDir, route, 'index.html'), 'utf-8'));
+
+  it('toda disciplina publicada tem, nos dois idiomas, a description da regra', () => {
+    let checked = 0;
+    for (const { slug, data } of publishedOf('disciplinas')) {
+      for (const locale of locales) {
+        const expected = metaDescription(
+          courseCandidates(data, locale),
+          strings(locale).teaching.description,
+        );
+        expect(readMeta(coursePath(slug, locale)), `${locale} ${slug}`).toEqual([expected]);
+        checked += 1;
+      }
+    }
+    expect(checked, 'nenhuma disciplina conferida').toBeGreaterThan(0);
+  });
+
+  it('todo item de Extensão publicado tem, nos dois idiomas, a description da regra', () => {
+    let checked = 0;
+    for (const { slug, data } of publishedOf('extensao')) {
+      for (const locale of locales) {
+        const expected = metaDescription(
+          postCandidates(data, locale),
+          strings(locale).outreach.description,
+        );
+        expect(readMeta(postPath(slug, locale)), `${locale} ${slug}`).toEqual([expected]);
+        checked += 1;
+      }
+    }
+    expect(checked, 'nenhum item de Extensão conferido').toBeGreaterThan(0);
+  });
+
+  it('rota EN sem o campo `en` usa o texto em inglês da página-mãe, nunca o início do PT do item', () => {
+    let checkedCourses = 0;
+    let checkedPosts = 0;
+    const enTeaching = strings('en').teaching.description;
+    const enOutreach = strings('en').outreach.description;
+    const startOf = (text: string) => metaDescription([text], '').slice(0, 40);
+
+    for (const { slug, data } of publishedOf('disciplinas')) {
+      const found = readMeta(coursePath(slug, 'en'));
+      expect(found.length, `en ${slug}`).toBe(1);
+      for (const pt of [data.descricao, data.ementa]) {
+        if (typeof pt === 'string' && pt.trim() !== '') {
+          expect(found[0], `en ${slug}: texto PT`).not.toContain(startOf(pt));
+        }
+      }
+      if (!data.en?.descricao?.trim() && !data.en?.ementa?.trim()) {
+        expect(found[0], `en ${slug}`).toBe(enTeaching);
+      }
+      checkedCourses += 1;
+    }
+    for (const { slug, data } of publishedOf('extensao')) {
+      const found = readMeta(postPath(slug, 'en'));
+      expect(found.length, `en ${slug}`).toBe(1);
+      if (typeof data.corpo === 'string' && data.corpo.trim() !== '') {
+        expect(found[0], `en ${slug}: texto PT`).not.toContain(startOf(data.corpo));
+      }
+      if (!data.en?.corpo?.trim()) expect(found[0], `en ${slug}`).toBe(enOutreach);
+      checkedPosts += 1;
+    }
+    expect(checkedCourses, 'nenhuma rota EN de disciplina conferida').toBeGreaterThan(0);
+    expect(checkedPosts, 'nenhuma rota EN de Extensão conferida').toBeGreaterThan(0);
   });
 });

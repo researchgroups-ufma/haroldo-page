@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { padCount, toParagraphs } from '../../src/lib/text';
+import { metaDescription, padCount, toParagraphs } from '../../src/lib/text';
 
 describe('toParagraphs', () => {
   it('devolve array vazio para undefined', () => {
@@ -56,5 +56,63 @@ describe('padCount', () => {
 
   it('não trunca 120 (três dígitos)', () => {
     expect(padCount(120)).toBe('120');
+  });
+});
+
+describe('metaDescription (RF-30, Decisões 6 e 9)', () => {
+  const fallback = 'Texto de reserva da página.';
+
+  it('pula candidato undefined, vazio e só de espaço', () => {
+    expect(metaDescription([undefined, '', ' \n\t ', 'terceiro'], fallback)).toBe('terceiro');
+  });
+
+  it('usa o fallback quando nenhum candidato tem texto', () => {
+    expect(metaDescription([undefined, '  '], fallback)).toBe(fallback);
+    expect(metaDescription([], fallback)).toBe(fallback);
+  });
+
+  it('quebra de linha e parágrafos viram um espaço', () => {
+    expect(metaDescription(['  um\r\ndois\n\n\ntrês\t quatro  '], fallback)).toBe(
+      'um dois três quatro',
+    );
+  });
+
+  it('não remove nem interpreta Markdown nem HTML', () => {
+    expect(metaDescription(['*a* #b [c](d) <i>e</i>'], fallback)).toBe('*a* #b [c](d) <i>e</i>');
+  });
+
+  it('160 caracteres exatos saem sem corte', () => {
+    const text = 'a'.repeat(79) + ' ' + 'b'.repeat(80);
+    expect(text).toHaveLength(160);
+    expect(metaDescription([text], fallback)).toBe(text);
+  });
+
+  it('161 caracteres cortam em fim de palavra, terminam em reticências e têm no máximo 160', () => {
+    const text = 'a'.repeat(150) + ' ' + 'b'.repeat(10);
+    expect(text).toHaveLength(161);
+    expect(text.charAt(159)).not.toBe(' ');
+    const result = metaDescription([text], fallback);
+    expect(result).toBe('a'.repeat(150) + '…');
+    expect(result.length).toBeLessThanOrEqual(160);
+  });
+
+  it('palavra que termina no índice 158 (espaço no 159) fica inteira', () => {
+    const text = 'a'.repeat(80) + ' ' + 'b'.repeat(78) + ' ' + 'c'.repeat(20);
+    expect(text.charAt(159)).toBe(' ');
+    const result = metaDescription([text], fallback);
+    expect(result).toBe('a'.repeat(80) + ' ' + 'b'.repeat(78) + '…');
+    expect(result).toHaveLength(160);
+  });
+
+  it('palavra única de 200 caracteres sai com 160, a última sendo a reticência', () => {
+    const result = metaDescription(['x'.repeat(200)], fallback);
+    expect(result).toBe('x'.repeat(159) + '…');
+    expect(result).toHaveLength(160);
+  });
+
+  it('o fallback passa pela mesma normalização e corte', () => {
+    const result = metaDescription([undefined], 'y'.repeat(200));
+    expect(result).toBe('y'.repeat(159) + '…');
+    expect(metaDescription([], '  a\nb  ')).toBe('a b');
   });
 });

@@ -4,11 +4,11 @@
  *  Projeto      : Site Pessoal Acadêmico — Prof. Haroldo
  *  Descrição    : Divide texto corrido digitado pelo professor em parágrafos,
  *                 e formata números com dois dígitos, sem interpretar
- *                 Markdown nem HTML.
+ *                 Markdown nem HTML, e prepara a meta description (RF-30).
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-09-16
- *  Atualizado em: 2026-09-16
- *  Versão       : 0.1.0
+ *  Atualizado em: 2026-12-02
+ *  Versão       : 0.2.0
  *
  *  Dependências : nenhuma
  *  Entradas     : texto livre (campos `textarea` do Tina: bio, corpo, ementa,
@@ -51,4 +51,39 @@ export function toParagraphs(text: string | undefined): string[] {
  */
 export function padCount(n: number): string {
   return String(n).padStart(2, '0');
+}
+
+/** Limite de caracteres (`String.length`) da meta description, reticências incluídas (Decisão 9). */
+export const MAX_DESCRIPTION_LENGTH = 160;
+
+/**
+ * Escolhe e prepara a meta description de uma página a partir do conteúdo do professor
+ * (RF-30; sabatina "Lacunas da auditoria de qualidade", Decisões 6 e 9).
+ *
+ * Vale o primeiro candidato com algo além de espaço; sem nenhum, `fallback`. O escolhido tem
+ * toda sequência de espaço em branco (inclui quebra de linha e parágrafos) trocada por um espaço e
+ * as pontas aparadas. Não remove nem interpreta Markdown ou HTML: o campo é texto simples. Acima de
+ * `MAX_DESCRIPTION_LENGTH` o texto é cortado em fim de palavra e termina em `…` (U+2026), de modo
+ * que o resultado, reticências incluídas, nunca passa do limite; palavra única sem espaço é cortada
+ * no caractere.
+ *
+ * @param candidates Textos em ordem de preferência; `undefined` e só espaço são pulados.
+ * @param fallback Texto usado se nenhum candidato servir; passa pela mesma normalização e corte.
+ * @returns A description, com no máximo `MAX_DESCRIPTION_LENGTH` caracteres.
+ */
+export function metaDescription(
+  candidates: readonly (string | undefined)[],
+  fallback: string,
+): string {
+  const normalize = (text: string) => text.replace(/\s+/g, ' ').trim();
+  const chosen = candidates.find((text) => text !== undefined && normalize(text) !== '');
+  const text = normalize(chosen ?? fallback);
+  if (text.length <= MAX_DESCRIPTION_LENGTH) return text;
+
+  const room = text.slice(0, MAX_DESCRIPTION_LENGTH - 1);
+  const base =
+    text.charAt(MAX_DESCRIPTION_LENGTH - 1) === ' ' || !room.includes(' ')
+      ? room
+      : room.slice(0, room.lastIndexOf(' '));
+  return `${base.trimEnd()}…`;
 }

@@ -10,12 +10,13 @@
  *                 com as miniaturas embaixo. Abaixo de `lg`, fotos primeiro.
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-10-07
- *  Atualizado em: 2026-10-07
- *  Versão       : 0.1.0
+ *  Atualizado em: 2026-12-02
+ *  Versão       : 0.2.0
  *
  *  Dependências : BaseLayout, PageHeader, FallbackNotice, src/scripts/carousel.ts,
  *                 src/i18n/index.ts (strings), src/i18n/fallback.ts,
- *                 src/lib/routes.ts (routePath), src/lib/date.ts, src/lib/text.ts
+ *                 src/lib/routes.ts (routePath), src/lib/date.ts, src/lib/text.ts (toParagraphs,
+ *                 metaDescription)
  *  Entradas     : props `lang` e `post` (obrigatórias)
  *  Saídas       : HTML estático da página da postagem
  *  Uso          : <PostView lang="pt" post={post} /> em `src/pages/extensao/[slug].astro`;
@@ -38,7 +39,7 @@ import { hasFallback, localize, portugueseOnly } from '../i18n/fallback';
 import type { Locale } from '../lib/config';
 import { routePath } from '../lib/routes';
 import { formatDate } from '../lib/date';
-import { toParagraphs } from '../lib/text';
+import { metaDescription, toParagraphs } from '../lib/text';
 
 export interface Props {
   /** Idioma da rota. Obrigatória. */
@@ -56,13 +57,20 @@ const titulo = localize(data.titulo, data.en?.titulo, lang);
 const corpo = localize(data.corpo, data.en?.corpo, lang);
 const showNotice = hasFallback([titulo, corpo]);
 const paragraphs = toParagraphs(corpo.text);
+// RF-30, sabatina "Lacunas da auditoria de qualidade", Decisão 6: a description sai do `corpo` do
+// próprio idioma; na rota EN o texto PT do item nunca entra (por isso não usa a variável `corpo`,
+// que já caiu no PT por RN-06). Sem texto no idioma, vale a description de Extensão do dicionário.
+const description = metaDescription(
+  [lang === 'en' ? data.en?.corpo : data.corpo],
+  t.outreach.description,
+);
 const photos = (data.fotos ?? []).map((foto) => ({
   src: foto.imagem,
   alt: portugueseOnly(foto.alt, lang),
 }));
 ---
 
-<BaseLayout title={titulo.text}>
+<BaseLayout title={titulo.text} description={description}>
   <PageHeader
     slot="cabecalho"
     title={titulo.text}

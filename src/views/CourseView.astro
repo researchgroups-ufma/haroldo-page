@@ -16,8 +16,8 @@
  *                 disciplina em curso (Decisão 8 da mesma sabatina).
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-09-30
- *  Atualizado em: 2026-10-07
- *  Versão       : 0.3.0
+ *  Atualizado em: 2026-12-02
+ *  Versão       : 0.4.0
  *
  *  Dependências : BaseLayout, PageHeader, CourseCover, CoursePanel, LessonList,
  *                 ScriptPanel, CourseResources, CourseTabs, FallbackNotice,
@@ -25,7 +25,8 @@
  *                 src/i18n/fallback.ts (`localize`, `localizeOptional`, `hasFallback`),
  *                 src/lib/config.ts (`Locale`), src/lib/routes.ts (routePath),
  *                 src/lib/courses.ts
- *                 (groupScriptsByLesson, presentSections), astro:content
+ *                 (groupScriptsByLesson, presentSections), src/lib/text.ts
+ *                 (metaDescription), astro:content
  *                 (`CollectionEntry`)
  *  Entradas     : props `lang` e `course` (ambas obrigatórias)
  *  Saídas       : HTML estático do corpo da página de disciplina
@@ -57,6 +58,7 @@ import { hasFallback, localize, localizeOptional } from '../i18n/fallback';
 import type { Locale } from '../lib/config';
 import { routePath } from '../lib/routes';
 import { groupScriptsByLesson, presentSections, scriptAnchor, scriptsForTab } from '../lib/courses';
+import { metaDescription } from '../lib/text';
 
 export interface Props {
   /** Idioma da rota. Obrigatória. */
@@ -92,12 +94,19 @@ const descricao = localizeOptional(data.descricao, data.en?.descricao, lang);
 const ementa = localizeOptional(data.ementa, data.en?.ementa, lang);
 const showNotice = hasFallback([nome, descricao, ementa]);
 const lessons = data.aulas ?? [];
+// RF-30, sabatina "Lacunas da auditoria de qualidade", Decisão 6: a description sai do campo do
+// próprio idioma; na rota EN o texto PT da disciplina nunca entra (por isso não usa `localize`,
+// que cai no PT por desenho, RN-06). Sem texto no idioma, vale a description de Ensino do dicionário.
+const description = metaDescription(
+  lang === 'en' ? [data.en?.descricao, data.en?.ementa] : [data.descricao, data.ementa],
+  t.teaching.description,
+);
 // Sabatina "Disciplina modelo D", Decisão 2: "Última aula" só em curso, e é a última da lista do
 // professor (RN-04) — a mesma regra do cartão da listagem de Ensino.
 const latest = showDates ? lessons.at(-1) : undefined;
 ---
 
-<BaseLayout title={nome.text}>
+<BaseLayout title={nome.text} description={description}>
   <PageHeader
     slot="cabecalho"
     title={nome.text}
