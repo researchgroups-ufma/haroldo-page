@@ -5,7 +5,7 @@
 > é o campo `Status:` de cada um. Este arquivo existe para o que não cabe em nenhum dos dois: a
 > ordem, o paralelismo e as armadilhas.
 
-Última atualização: 2026-12-02 — 075 DONE (`bd20025`): bloco `/admin/*` com `X-Robots-Tag: noindex` no `_headers`; em produção o cabeçalho sai repetido em duas linhas.
+Última atualização: 2026-12-02 — 076 DONE (`0b2929b`): description própria das sete páginas fixas em PT e EN, textos aprovados pelo dono do produto; próximo: 077.
 
 **A fase está parcialmente fatiada.** Têm plano só os itens da auditoria de qualidade de 2026-10-12
 (075–085, sabatina
@@ -24,7 +24,7 @@ atingidas.*
 | 027 | 🧑 Usuário EDITOR do professor e a matriz de permissões da §9 | ⚫ CANCELADO em 2026-12-02 | — | — | — |
 | 029 | 🧑 Ciclo ponta a ponta cronometrado (M-02) e o critério do §6.2 | ⚫ CANCELADO em 2026-12-02 | — | — | — |
 | 075 | `/admin` fora da indexação por bloco próprio no `_headers` (RF-30, Decisão 8) | ✅ DONE | agente (sonnet) | implementer | `bd20025` |
-| 076 | Meta description das páginas fixas (RF-30, Decisões 2 e 9) | ⬜ TODO | agente (sonnet); textos revisados pelo stakeholder | implementer | — |
+| 076 | Meta description das páginas fixas (RF-30, Decisões 2 e 9) | ✅ DONE | agente (sonnet); textos revisados pelo stakeholder | implementer | `0b2929b` |
 | 077 | Meta description da disciplina e do item de Extensão (RF-30, Decisão 6) | ⬜ TODO | agente (sonnet) | implementer | — |
 | 078 | Open Graph, Twitter card e `public/og.png` (RF-30, Decisões 1 e 9) | ⬜ TODO | agente (sonnet) + orquestrador (imagem, produção) | implementer | — |
 | 079 | JSON-LD `Person` + `WebSite` na Home (RF-38, Decisão 7) | ⬜ TODO | agente (sonnet) + orquestrador (validador) | implementer | — |

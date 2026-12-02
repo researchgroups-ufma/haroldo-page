@@ -279,3 +279,7 @@ Uma entrada por plano promovido a DONE, a partir do 074, sempre no fim desta se�
 - **2026-12-02 — 075 DONE** (`bd20025`): bloco `/admin/*` com `X-Robots-Tag: noindex` no `_headers`, que fica quando o `/*`
   perder o seu (Decisão 8), e `parseHeadersFile` no teste de `dist`, para o 082 e o 084. Em produção o cabeçalho sai repetido
   em duas linhas, não unido por vírgula. Não fecha sozinho item do §12 (SEO fecha com 076–078). Dois ciclos de revisão.
+
+- **2026-12-02 — 076 DONE** (`0b2929b`): `<meta name="description">` próprio nas sete páginas fixas de cada idioma, com seis
+  chaves `description` novas no `pt.ts` e no `en.ts`; textos aprovados sem alteração pelo dono do produto e conferidos em
+  produção. Teste de `dist`: texto por página, distintos por idioma, 1 a 160 caracteres em toda página. Dois ciclos de revisão.

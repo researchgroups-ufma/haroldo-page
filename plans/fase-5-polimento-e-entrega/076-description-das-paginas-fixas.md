@@ -1,6 +1,6 @@
 # Plano 076 — Meta description própria das páginas fixas (RF-30, Decisões 2 e 9)
 
-**Status:** TODO
+**Status:** DONE
 **RFs cobertos:** **RF-30** (description por página: as páginas fixas); sabatina "Lacunas da auditoria de qualidade", Decisões 2 e 9; §12 fase 5, item "SEO completo" (fecha com 075, 077 e 078)
 **Depende de:** nenhum
 **Modelo recomendado:** sonnet
@@ -676,4 +676,59 @@ coverage.txt OK
 enc.txt OK
 blocos: 12
 BOM no plano: 0
+```
+
+### Do orquestrador (2026-12-02)
+
+Verificação independente (`triage-runner`, depois da última edição do ciclo 1): `lint`, `format:check`,
+`test:coverage` (529), `build:pipeline`, `test:dist` (66) e o portão `node scripts/auditar-dependencias.mjs`,
+todos `EXIT=0` (`scratchpad\076\triage2\`). Revisão: REPROVADO no ciclo 0 (`decodeAttr` duplicado; build do
+canário e verificador final fora da Evidência), APROVADO no ciclo 1. Trabalho e push em `0b2929b`.
+
+**CI no SHA empurrado (`0b2929b`):**
+
+```
+$ gh api repos/researchgroups-ufma/haroldo-page/commits/0b2929b773549839b070d01c2dba26a23454ad11/check-runs
+Workers Builds: haroldo-page	completed	success	2026-12-02T17:22:56Z
+auditoria	completed	success	2026-12-02T17:20:09Z
+qualidade	completed	success	2026-12-02T17:20:50Z
+```
+
+**`<meta name="description">` em produção** (`curl` no Git Bash; a 404 medida num caminho inexistente de
+cada idioma, que é o que o visitante recebe):
+
+```
+# 2026-12-02 14:23:48 -0300 — produção, HEAD 0b2929b, Workers Version ID d7653dc4-71bd-4a35-8f69-0453daa67a85
+/ | Site acadêmico do Prof. Haroldo Cilas Duarte Lima Junior, Professor Adjunto A do Departamento de Física da UFMA.
+/sobre/ | Biografia, formação acadêmica, atuação profissional e contato do Prof. Haroldo Lima Junior, do Departamento de Física da UFMA.
+/pesquisa/ | Linhas e projetos de pesquisa do Prof. Haroldo Lima Junior no Departamento de Física da UFMA, com as publicações ligadas a cada linha.
+/publicacoes/ | Artigos, preprints e demais publicações do Prof. Haroldo Lima Junior, organizados por ano, com links para DOI, arXiv e PDF.
+/ensino/ | Disciplinas do Prof. Haroldo Lima Junior na UFMA, em curso e encerradas, com ementa, aulas, listas de exercícios e materiais.
+/extensao/ | Atividades de extensão do Prof. Haroldo Lima Junior na UFMA, com o relato e as fotos de cada ação.
+/en/ | Academic website of Prof. Haroldo Cilas Duarte Lima Junior, Assistant Professor of Physics at the Federal University of Maranhão (UFMA).
+/en/about/ | Biography, education, professional experience and contact details of Prof. Haroldo Lima Junior, Department of Physics, UFMA.
+/en/research/ | Research areas and projects of Prof. Haroldo Lima Junior at the Department of Physics, UFMA, with the publications linked to each one.
+/en/publications/ | Papers, preprints and other publications by Prof. Haroldo Lima Junior, grouped by year, with links to DOI, arXiv and PDF.
+/en/teaching/ | Courses taught by Prof. Haroldo Lima Junior at UFMA, ongoing and past, with syllabus, lectures, problem sheets and materials.
+/en/outreach/ | Outreach activities of Prof. Haroldo Lima Junior at UFMA, with a short report and photos of each event.
+/pagina-que-nao-existe/ (HTTP 404) | Página não encontrada no site do Prof. Haroldo Lima Junior, com a lista de todas as páginas do site.
+/en/page-that-does-not-exist/ (HTTP 404) | Page not found on the website of Prof. Haroldo Lima Junior, with a list of all pages on the site.
+```
+
+**Conferência contra a tabela aprovada** (script lê a tabela do próprio plano):
+
+```
+CONFERE /sobre/
+CONFERE /pesquisa/
+CONFERE /publicacoes/
+CONFERE /ensino/
+CONFERE /extensao/
+CONFERE /en/about/
+CONFERE /en/research/
+CONFERE /en/publications/
+CONFERE /en/teaching/
+CONFERE /en/outreach/
+CONFERE /pagina-que-nao-existe/ (HTTP 404)
+CONFERE /en/page-that-does-not-exist/ (HTTP 404)
+DIFERENTES: 0 de 12 comparadas (tabela lida do plano: 6 chaves)
 ```
