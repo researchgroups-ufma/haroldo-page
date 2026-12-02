@@ -4,7 +4,7 @@ Um diretório por fase do roadmap (§6.2 do PRD). **Cada fase tem seu próprio `
 estado dos planos, a ordem de execução, o grafo de dependências e as armadilhas aprendidas ali.
 Este arquivo é só o mapa.
 
-Última atualização: 2026-11-23 — **087 DONE** (`7ea9400`…`a018b50`, evidência em `bed5038`): dependências atualizadas e o CI `qualidade` voltou a verde na `main`, o primeiro desde 2026-11-20; produção na versão `dd2ddc11`. Os eventos anteriores estão em [`docs/historico-de-implementacao.md`](../docs/historico-de-implementacao.md), §4.1.
+Última atualização: 2026-12-02 — **027 e 029 CANCELADOS** (decisão do dono do produto, PRD v0.1.83): o professor já entra com conta própria de EDITOR e o ciclo não será cronometrado; o §12 da fase 5 passa de 21 para 18 itens. Os eventos anteriores estão em [`docs/historico-de-implementacao.md`](../docs/historico-de-implementacao.md), §4.1.
 
 ## Fases
 
@@ -15,7 +15,7 @@ Este arquivo é só o mapa.
 | [`fase-2-pipeline-de-publicacao/`](fase-2-pipeline-de-publicacao/README.md) | 2 — Pipeline de publicação ponta a ponta | 🟢 **Concluída (5/5)** | 023–035, todos DONE (o 027 e o 029 migraram para a fase 5) |
 | [`fase-3-site-publico/`](fase-3-site-publico/README.md) | 3 — Site público em português | 🟢 **Concluída (12/12)** | 036–054, todos DONE |
 | [`fase-4-internacionalizacao/`](fase-4-internacionalizacao/README.md) | 4 — Internacionalização | 🟢 **Concluída (9/9 no §12)** — critério do §6.2 demonstrado em 2026-10-02 (plano 073, `ead6056`); sabatinada e fatiada em 2026-09-24 ([`CHANGELOG_sabatina_fase-4-i18n.md`](../docs/sabatinas/CHANGELOG_sabatina_fase-4-i18n.md)) | 055–074; todos DONE; o 073 fechou a fase |
-| [`fase-5-polimento-e-entrega/`](fase-5-polimento-e-entrega/README.md) | 5 — Polimento e entrega | ⬜ Não iniciada (0/21 no §12) — parcialmente fatiada em 2026-10-12 | **027** e **029** (migrados da fase 2 em 2026-09-12), **075–085** (auditoria de qualidade), TODO; **086** DONE (`19ece89`) e **087** DONE (`7ea9400`…`a018b50`); o 085 bloqueado pela Q-05 |
+| [`fase-5-polimento-e-entrega/`](fase-5-polimento-e-entrega/README.md) | 5 — Polimento e entrega | ⬜ Não iniciada (0/18 no §12) — parcialmente fatiada em 2026-10-12 | **075–085** (auditoria de qualidade), TODO; **027** e **029** (migrados da fase 2 em 2026-09-12) CANCELADOS em 2026-12-02; **086** DONE (`19ece89`) e **087** DONE (`7ea9400`…`a018b50`); o 085 bloqueado pela Q-05 |
 
 A ordem do roadmap **não** é 0→1→2→3→4→5 linear: a fase 2 vem antes do site público de
 propósito. O PRD explica por quê — o maior risco do projeto é o ciclo de publicação, não o
@@ -118,6 +118,8 @@ a fase 1 escreve exatamente os schemas que isso quebraria.
 ela em 2026-09-10, e **mudaram de pasta em 2026-09-12** sem mudar de número, porque mudou o
 checklist que eles fecham: os itens correspondentes do §12 migraram para a fase 5 junto. É a regra
 "onde cada plano vai" sendo aplicada depois do fatiamento, não uma exceção a ela.
+
+**Plano cancelado.** O `Status:` de plano tem dois valores no fluxo, `TODO` e `DONE`, e um terminal fora dele: `CANCELADO`, com data, decisão e motivo logo abaixo, para quando o dono do produto desiste do plano. O arquivo fica (o número continua citado em commits e no PRD) e os itens do §12 que ele fechava saem do PRD na mesma mudança. Primeiro caso: 027 e 029, em 2026-12-02. O `verificar-promocao.mjs` só aceita `TODO`/`DONE` porque só roda em promoção.
 
 **Terceira exceção registrada — planos transversais.** Plano que não fecha item do §12 fica na pasta da fase em curso quando foi escrito: o 054 (teste de citações do PRD) na fase 3 e o 074 (enxugar o PRD) na fase 4.
 

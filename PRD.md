@@ -12,13 +12,13 @@
 |---|---|
 | **Nome do projeto** | Site Pessoal Acadêmico — Prof. Haroldo C. D. Lima Junior (UFMA) |
 | **Codinome / sigla** | `haroldo-page` |
-| **Versão do PRD** | v0.1.82 |
+| **Versão do PRD** | v0.1.83 |
 | **Status** | 🟢 Aprovado |
-| **Estado da implementação** | Fase 0 🟢 10/10, concluída em 2026-09-01 · Fase 1 🟢 10/10, em 2026-09-10 · Fase 2 🟢 5/5, em 2026-09-12 · Fase 3 🟢 12/12, em 2026-09-23 · **Fase 4 🟢 9/9, concluída em 2026-10-02 (plano 073, `ead6056`) — próximo: fase 5** · Fase 5 ⬜ 0/21 · **Extensão (RF-15) implementada fora de fase em 2026-10-07 (`6fac810`)** · **Ensino (RF-23/RF-24) refeito no modelo A, com disciplinas perenes, em 2026-10-07 (`8d929e7`)** · **Página de disciplina (RF-24) refeita no modelo D na `main` em 2026-10-07, sem commit** · **Sync do ORCID (RF-17) implementado fora de fase em 2026-10-09 (`3928fd2`; primeira carga `fd85f47`)** · **Link opcional em aula e lista (RF-07, RF-24; plano 086, `19ece89`) em 2026-11-21** · **Dependências do portão de audit (RNF-07, RNF-08; plano 087, `7ea9400`…`a018b50`, evidência em `bed5038`) em 2026-11-23: CI `qualidade` verde na `main`**. Detalhe por item no §12; execução em `plans/README.md`; histórico em `docs/historico-de-implementacao.md` |
+| **Estado da implementação** | Fase 0 🟢 10/10, concluída em 2026-09-01 · Fase 1 🟢 10/10, em 2026-09-10 · Fase 2 🟢 5/5, em 2026-09-12 · Fase 3 🟢 12/12, em 2026-09-23 · **Fase 4 🟢 9/9, concluída em 2026-10-02 (plano 073, `ead6056`) — próximo: fase 5** · Fase 5 ⬜ 0/18 (planos 027 e 029 cancelados em 2026-12-02) · **Extensão (RF-15) implementada fora de fase em 2026-10-07 (`6fac810`)** · **Ensino (RF-23/RF-24) refeito no modelo A, com disciplinas perenes, em 2026-10-07 (`8d929e7`)** · **Página de disciplina (RF-24) refeita no modelo D na `main` em 2026-10-07, sem commit** · **Sync do ORCID (RF-17) implementado fora de fase em 2026-10-09 (`3928fd2`; primeira carga `fd85f47`)** · **Link opcional em aula e lista (RF-07, RF-24; plano 086, `19ece89`) em 2026-11-21** · **Dependências do portão de audit (RNF-07, RNF-08; plano 087, `7ea9400`…`a018b50`, evidência em `bed5038`) em 2026-11-23: CI `qualidade` verde na `main`**. Detalhe por item no §12; execução em `plans/README.md`; histórico em `docs/historico-de-implementacao.md` |
 | **Autor(es)** | Desenvolvedor (`and.near@hotmail.com`) |
 | **Revisores / aprovadores** | Desenvolvedor (dono do produto); Professor (usuário-chave, valida a fase 5) |
 | **Data de criação** | 2026-09-01 |
-| **Última atualização** | 2026-11-23 |
+| **Última atualização** | 2026-12-02 |
 | **Repositório** | <https://github.com/researchgroups-ufma/haroldo-page> — **público**, na organização `researchgroups-ufma`. Criado privado no plano 010; tornado público em 2026-09-01 por necessidade do projeto |
 | **Documentos relacionados** | `briefing.md` (este diretório); `../docs/plano-i18n.md` (padrão de i18n do LaFiM, reaproveitado); projeto irmão `../grav`; `docs/historico-de-implementacao.md` (histórico de implementação e versões antigas deste PRD) |
 
@@ -64,6 +64,7 @@ Só as versões que mudaram o produto: texto de §1–§11, §13–§17 ou dos a
 | v0.1.80 | 2026-10-12 | Desenvolvedor | Sabatina "Lacunas da auditoria de qualidade" (9 decisões, `docs/sabatinas/CHANGELOG_sabatina_auditoria-qualidade.md`): RF-30 emendado com description por página, `og:image` fixa 1200×630 com Open Graph e Twitter card, e `/admin` fora da indexação só por `noindex`; RF-38 (JSON-LD `Person` + `WebSite` na Home, SHOULD), RNF-17 (cabeçalhos de segurança) e RNF-18 (cache de `/uploads/*` e ícones) criados, com os valores técnicos da Decisão 9; Q-05 bloqueia também HSTS e "Always Use HTTPS"; Q-10 e Q-11 abertas e resolvidas; fase 5 do §12 passa a 21 itens |
 | v0.1.81 | 2026-10-19 | Desenvolvedor | §12 da fase 5, "Otimização de imagens": imagem animada (GIF, WebP com mais de um quadro) fica sem variante WebP e é servida original, para o GIF enviado pelo painel continuar animado (decisão do dono do produto; nota na Decisão 3 da sabatina "Lacunas da auditoria de qualidade") |
 | v0.1.82 | 2026-11-21 | Desenvolvedor | §7.3, RF-07, RF-24: link de aula e de lista opcional; em branco vale como ausente (plano 086) |
+| v0.1.83 | 2026-12-02 | Desenvolvedor | Planos 027 e 029 cancelados (decisão do dono do produto): o professor já entra no `/admin` com conta própria de EDITOR, e o ciclo não será cronometrado. Saem três itens do §12 da fase 5 (21 → 18); M-02 fica como meta de referência, sem medição planejada (§3.3); §6.2 da fase 5 sem a conta EDITOR, o ciclo cronometrado e a M-02 |
 
 ---
 
@@ -141,7 +142,7 @@ A stack alvo amadureceu: o TinaCMS passou a oferecer integração oficial com As
 | ID | Métrica | Baseline atual | Meta | Como medir | Quando medir |
 |---|---|---|---|---|---|
 | M-01 | Professor conclui "adicionar uma publicação" sem ajuda | Impossível (sem site) | 100% de sucesso em teste assistido | Observação direta na validação da fase 5 | Fase 5 |
-| M-02 | Tempo entre salvar no painel e conteúdo visível no site | N/A | < 5 min em 95% das publicações | Cronometragem em 10 publicações de teste | Fase 5 |
+| M-02 | Tempo entre salvar no painel e conteúdo visível no site | N/A | < 5 min em 95% das publicações | Sem medição planejada: a cronometragem em 10 publicações (plano 029) foi cancelada em 2026-12-02; a meta fica como referência | — |
 | M-03 | Cobertura do modelo de conteúdo pelo painel | 0% | 100% dos campos do MVP editáveis sem tocar em arquivo | Inspeção do schema Tina × §7.3 | Fase 1 |
 | M-04 | Lighthouse Performance (mobile) | N/A | ≥ 90 | Lighthouse CI ou execução manual registrada | Fase 5 |
 | M-05 | Lighthouse Accessibility + axe sem violações críticas | N/A | ≥ 95 e zero violações críticas | Lighthouse + axe-core | Fase 5 |
@@ -321,11 +322,11 @@ Lista fechada:
 | 2 | Pipeline de publicação ponta a ponta | Workers Builds ligado ao repositório; TinaCloud em produção; portões de conteúdo e de schema no CI e no build de deploy; notificação de falha de build | Um usuário **ADMIN** edita no `/admin` em produção e a mudança é publicada sozinha, com cada elo provado por artefato. A verificação do usuário **EDITOR** (professor) é da fase 5 | Fase 1 |
 | 3 | Site público em português | Home, Sobre, Pesquisa, Ensino, disciplina, Publicações, 404; identidade visual; animações discretas | Todas as rotas navegáveis com o conteúdo placeholder, responsivas de 360 px a 1440 px | Fase 1 |
 | 4 | Internacionalização | Roteamento i18n, dicionário de interface, grupo EN no schema, fallback por item, seletor de idioma, hreflang, sitemap bilíngue | M-07 atingida; fallback verificado item a item | Fase 3 |
-| 5 | Polimento e entrega | SEO, Open Graph, favicon, acessibilidade, otimização de imagens, manual do professor, conta EDITOR do professor e matriz de permissões verificada, ciclo cronometrado, treinamento e validação assistida | Checklist §12 fechado; um usuário EDITOR edita no `/admin` em produção e a mudança aparece no site sem intervenção do ADMIN; M-01, M-02, M-04, M-05 atingidas | Fases 2, 3, 4 |
+| 5 | Polimento e entrega | SEO, Open Graph, favicon, acessibilidade, otimização de imagens, manual do professor, treinamento e validação assistida | Checklist §12 fechado; um usuário EDITOR edita no `/admin` em produção e a mudança aparece no site sem intervenção do ADMIN; M-01, M-04, M-05 atingidas | Fases 2, 3, 4 |
 
 > **Por que a fase 2 vem antes do site público:** o maior risco do projeto não é layout, é o ciclo de publicação (TinaCloud + Workers Builds + permissões). Se ele não fechar, a arquitetura muda — e é preferível descobrir isso com conteúdo placeholder do que com o site inteiro pronto.
 
-> **Por que a habilitação do EDITOR mudou para a fase 5 (2026-09-12).** Decisão do stakeholder, registrada em `docs/sabatinas/CHANGELOG_sabatina_recorte-sem-professor.md`: tudo que exige uma sessão com o professor passa para a fase 5, e o que não exige é executado antes. O motivo é de sequência, não de escopo — é preferível levar ao professor um site navegável do que gastar a sessão dele verificando um painel sobre um site que ainda não renderiza conteúdo. A fase 5 já era onde o professor aparecia no PRD (treinamento, M-01 e a remedição de M-02), e a habilitação do EDITOR passa a ser o primeiro passo dessa mesma sessão. **Nenhum requisito mudou — só onde ele é verificado.**
+> **Por que a habilitação do EDITOR mudou para a fase 5 (2026-09-12).** Decisão do stakeholder, registrada em `docs/sabatinas/CHANGELOG_sabatina_recorte-sem-professor.md`: tudo que exige uma sessão com o professor passa para a fase 5, e o que não exige é executado antes. O motivo é de sequência, não de escopo — é preferível levar ao professor um site navegável do que gastar a sessão dele verificando um painel sobre um site que ainda não renderiza conteúdo. A fase 5 já era onde o professor aparecia no PRD (treinamento, M-01 e a remedição de M-02), e a habilitação do EDITOR passa a ser o primeiro passo dessa mesma sessão. **Nenhum requisito mudou — só onde ele é verificado.** **Atualização (2026-12-02):** o professor já entra no `/admin` com conta própria de EDITOR, criada fora do plano 027; os planos 027 e 029 foram cancelados e os três itens saíram do §12 (decisão do dono do produto, v0.1.83).
 
 ### 6.3 Fora de Escopo (desta versão)
 
@@ -784,7 +785,7 @@ Todo módulo `.ts` e componente `.astro` começa com:
 | Fase 2 — Pipeline de publicação | 5/5 | 🟢 Concluída |
 | Fase 3 — Site público (PT) | 12/12 | 🟢 Concluída |
 | Fase 4 — Internacionalização | 9/9 | 🟢 Concluída |
-| Fase 5 — Polimento e entrega | 0/21 | ⬜ Não iniciada |
+| Fase 5 — Polimento e entrega | 0/18 | ⬜ Não iniciada |
 
 Legenda: ⬜ Não iniciada · 🟡 Em andamento · 🟢 Concluída · 🔴 Bloqueada
 
@@ -819,7 +820,7 @@ Legenda: ⬜ Não iniciada · 🟡 Em andamento · 🟢 Concluída · 🔴 Bloqu
 - [x] Notificação de falha de build chegando ao ADMIN (F-02) — plano **028** (`5528ad6`)
 - [x] Documentação do pipeline no README — plano **034** (`ef7f258`)
 
-> Três itens migraram para a fase 5 em 2026-09-12 (planos **027** e **029**) — `docs/sabatinas/CHANGELOG_sabatina_recorte-sem-professor.md`, Decisões 1 e 3.
+> Três itens migraram para a fase 5 em 2026-09-12 (planos **027** e **029**) — `docs/sabatinas/CHANGELOG_sabatina_recorte-sem-professor.md`, Decisões 1 e 3. Em 2026-12-02 os dois planos foram cancelados e os itens saíram também do §12 da fase 5 (v0.1.83).
 
 ### Fase 3 — Site Público (PT)
 - [x] Layout base, cabeçalho, rodapé e navegação — plano **042** (`db96df3`)
@@ -861,9 +862,6 @@ Legenda: ⬜ Não iniciada · 🟡 Em andamento · 🟢 Concluída · 🔴 Bloqu
 - [ ] Cobertura ≥ meta da §11
 - [ ] Teste de restauração de conteúdo excluído executado (§9)
 - [ ] `docs/manual-do-professor.md` escrito, com capturas de tela
-- [ ] Usuário EDITOR do professor criado, com permissões verificadas contra a matriz da §9 — plano **027**
-- [ ] Verificado que o EDITOR **não** consegue alterar schema, código ou configuração — plano **027**
-- [ ] Ciclo ponta a ponta cronometrado: edição do EDITOR visível no site (M-02) — plano **029**
 - [ ] Sessão de treinamento com o professor realizada
 - [ ] Validação assistida: o professor publica um item sozinho (M-01)
 - [ ] `README.md` e `docs/CHANGELOG.md` completos; ADRs D-01..D-06 escritos

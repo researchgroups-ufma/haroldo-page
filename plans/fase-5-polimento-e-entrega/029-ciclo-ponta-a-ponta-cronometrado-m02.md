@@ -1,6 +1,9 @@
 # Plano 029 — Ciclo ponta a ponta cronometrado (M-02) e o critério de conclusão da fase
 
-**Status:** TODO
+**Status:** CANCELADO
+**Cancelado em 2026-12-02** (decisão do dono do produto, PRD v0.1.83): o ciclo não será
+cronometrado. A M-02 fica no §3.3 como meta de referência, sem medição planejada; o item 13 saiu do
+§12 da fase 5 e a M-02 saiu do critério de conclusão da fase (§6.2). O texto abaixo fica como registro.
 **RFs cobertos:** RF-11; **M-02**; fase 5, **item 13** do §12 (era o item 7 da fase 2 até
 2026-09-12); **critério de conclusão da fase 5 (§6.2)** — era o da fase 2 até a mesma data;
 R-06, R-12

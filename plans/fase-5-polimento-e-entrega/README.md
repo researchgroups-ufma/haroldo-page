@@ -5,24 +5,24 @@
 > é o campo `Status:` de cada um. Este arquivo existe para o que não cabe em nenhum dos dois: a
 > ordem, o paralelismo e as armadilhas.
 
-Última atualização: 2026-11-23 — 087 DONE (`7ea9400`…`a018b50`, evidência em `bed5038`): o CI `qualidade` voltou a verde na `main`.
+Última atualização: 2026-12-02 — 027 e 029 CANCELADOS (decisão do dono do produto, PRD v0.1.83): o professor já entra com conta própria de EDITOR e o ciclo não será cronometrado; o §12 da fase passa a 18 itens.
 
 **A fase está parcialmente fatiada.** Têm plano só os itens da auditoria de qualidade de 2026-10-12
 (075–085, sabatina
 [`CHANGELOG_sabatina_auditoria-qualidade.md`](../../docs/sabatinas/CHANGELOG_sabatina_auditoria-qualidade.md),
-9 decisões) e os dois planos **migrados da fase 2** em 2026-09-12 (027 e 029). Os demais itens dos 21
-do checklist (§12 do PRD) continuam sem plano escrito.
+9 decisões) e os dois planos **migrados da fase 2** em 2026-09-12 (027 e 029), estes **cancelados em
+2026-12-02**. Os demais itens dos 18 do checklist (§12 do PRD) continuam sem plano escrito.
 
-**Critério de conclusão da fase** (§6.2 do PRD): *checklist §12 fechado; um usuário EDITOR edita no
-`/admin` em produção e a mudança aparece no site sem intervenção do ADMIN; M-01, M-02, M-04 e M-05
+**Critério de conclusão da fase** (§6.2 do PRD, v0.1.83): *checklist §12 fechado; um usuário EDITOR
+edita no `/admin` em produção e a mudança aparece no site sem intervenção do ADMIN; M-01, M-04 e M-05
 atingidas.*
 
 ## Estado
 
 | Plano | Título | Status | Executável por | Agente | Commits |
 |---|---|---|---|---|---|
-| 027 | 🧑 Usuário EDITOR do professor e a matriz de permissões da §9 | ⬜ TODO | **stakeholder** (professor) | nenhum | — |
-| 029 | 🧑 Ciclo ponta a ponta cronometrado (M-02) e o critério do §6.2 | ⬜ TODO | orquestrador + **stakeholder** | nenhum | — |
+| 027 | 🧑 Usuário EDITOR do professor e a matriz de permissões da §9 | ⚫ CANCELADO em 2026-12-02 | — | — | — |
+| 029 | 🧑 Ciclo ponta a ponta cronometrado (M-02) e o critério do §6.2 | ⚫ CANCELADO em 2026-12-02 | — | — | — |
 | 075 | `/admin` fora da indexação por bloco próprio no `_headers` (RF-30, Decisão 8) | ⬜ TODO | agente (sonnet) | implementer | — |
 | 076 | Meta description das páginas fixas (RF-30, Decisões 2 e 9) | ⬜ TODO | agente (sonnet); textos revisados pelo stakeholder | implementer | — |
 | 077 | Meta description da disciplina e do item de Extensão (RF-30, Decisão 6) | ⬜ TODO | agente (sonnet) | implementer | — |
@@ -43,6 +43,11 @@ arquivo só, para sempre, porque ele já está citado em commits, Evidências e 
 a pasta, porque mudou o checklist que eles fecham.
 
 ## Por que estes dois planos estão aqui
+
+> **Cancelados em 2026-12-02** (decisão do dono do produto, PRD v0.1.83). O professor já entra no
+> `/admin` com conta própria de EDITOR, criada fora do 027, e o ciclo não será cronometrado. Os itens
+> 11–13 saíram do §12 e a M-02 saiu do critério da fase (fica no §3.3 como referência, sem medição).
+> Esta seção, a ordem do 027 → 029 e as armadilhas 1 a 3 abaixo ficam como registro.
 
 Decisão do stakeholder em **2026-09-12**, tomada em sabatina e registrada em
 [`docs/sabatinas/CHANGELOG_sabatina_recorte-sem-professor.md`](../../docs/sabatinas/CHANGELOG_sabatina_recorte-sem-professor.md)

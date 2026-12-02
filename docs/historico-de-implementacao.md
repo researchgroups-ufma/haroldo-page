@@ -271,3 +271,7 @@ Uma entrada por plano promovido a DONE, a partir do 074, sempre no fim desta se�
   branch `atualiza-dependencias`): dependências atualizadas, entre elas o CLI do Tina 4.0.5, e o CI `qualidade` voltou a verde na
   `main` em `bed5038`, o primeiro desde 2026-11-20; produção na versão `dd2ddc11`. `npm audit` de 50 para 31 alertas, com
   `critical` de 2 para 0; exceção única, GHSA-mrhx (`zod` 3.x do Tina). Não fecha item do §12. Três ciclos de revisão.
+
+- **2026-12-02 — 027 e 029 CANCELADOS** (decisão do dono do produto, PRD v0.1.83): o professor já entra no `/admin` com conta
+  própria de EDITOR, criada fora do 027, e o ciclo não será cronometrado. Saem os itens 11–13 do §12 da fase 5 (21 → 18); a
+  M-02 fica no §3.3 sem medição e sai do critério da fase. Primeiro uso do `Status: CANCELADO` (regra no `plans/README.md`).

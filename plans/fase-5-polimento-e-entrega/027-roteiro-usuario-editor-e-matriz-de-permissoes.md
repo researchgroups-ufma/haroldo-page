@@ -1,6 +1,9 @@
 # Plano 027 — Roteiro humano: usuário EDITOR do professor e a matriz de permissões da §9
 
-**Status:** TODO
+**Status:** CANCELADO
+**Cancelado em 2026-12-02** (decisão do dono do produto, PRD v0.1.83): o professor já entra no
+`/admin` com conta própria de EDITOR, criada fora deste plano; a verificação formal da matriz da §9
+não será feita. Os itens 11 e 12 saíram do §12 da fase 5. O texto abaixo fica como registro.
 **RFs cobertos:** RF-01, RF-02; RNF-07; fase 5, **itens 11 e 12** do §12 (eram os itens 4 e 5 da
 fase 2 até 2026-09-12); matriz papel × permissão
 da §9; A-01, R-04
