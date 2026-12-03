@@ -23,10 +23,12 @@
  *                 Decisões 1 e 9) também.
  *                 RNF-01 (retrato da Home e da Sobre com dimensões do original e variantes WebP em
  *                 `dist/uploads/_webp/`, plano 080, Decisão 3) também.
+ *                 RF-15 (foto da postagem de Extensão na proporção dela: `--proporcao`, slides
+ *                 sem moldura 3:2, `<img>` com dimensões, plano 088) também.
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-09-23
  *  Atualizado em: 2026-12-02
- *  Versão       : 0.10.0
+ *  Versão       : 0.11.0
  *
  *  Dependências : vitest, gray-matter, node:fs, node:path, node:zlib, src/lib/courses.ts,
  *                 src/i18n, src/lib/routes.ts, src/lib/text.ts
@@ -1284,6 +1286,192 @@ describe('imagens de /uploads (RNF-01, Decisão 3)', () => {
     );
     expect(existsSync(join(repoRoot, 'public', 'uploads', '_webp')), 'public/uploads/_webp').toBe(
       false,
+    );
+  });
+});
+
+describe('foto da postagem na proporção dela (plano 088, RF-15)', () => {
+  type Photo = { imagem: string };
+  const locales = ['pt', 'en'] as const;
+
+  /** Itens publicados de `extensao`, com as fotos do front matter. */
+  const published = listMarkdownFiles(join(contentDir, 'extensao'))
+    .map((file) => ({ slug: courseSlug(file), data: matter.read(file).data }))
+    .filter(({ data }) => data.publicado === true)
+    .map(({ slug, data }) => ({
+      slug,
+      photos: (data.fotos ?? []) as Photo[],
+      enTitle: data.en?.titulo as string | undefined,
+      enBody: data.en?.corpo as string | undefined,
+    }));
+
+  /**
+   * Proporção da moldura esperada: a da foto mais larga, pelas dimensões `autoOrient` do `sharp` sobre
+   * `public/`, não do `dist/`. Não passa por `frameRatio`: se passasse, um defeito dela mudaria
+   * esperado e obtido juntos e o teste não o veria.
+   */
+  const expectedRatio = async (photos: Photo[]) => {
+    const sizes = await Promise.all(
+      photos.map(async ({ imagem }) => {
+        const { autoOrient } = await sharp(join(repoRoot, 'public', imagem)).metadata();
+        return { width: autoOrient.width, height: autoOrient.height };
+      }),
+    );
+    return Math.round(Math.max(...sizes.map((size) => size.width / size.height)) * 1e4) / 1e4;
+  };
+
+  /** Valor (decodificado) do atributo `name` de uma tag, ou `undefined` se ela não o tem. */
+  const attrOf = (tag: string, name: string) => {
+    const raw = new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1];
+    return raw === undefined ? undefined : decodeAttr(raw);
+  };
+
+  /** A tag de abertura da dobra: o `<div>` com a classe inteira `dobra` (do `PostView`). */
+  const dobraTag = /<div\b[^>]*\sclass="(?:[^"]*\s)?dobra[\s"][^>]*>/;
+
+  const htmlOf = (slug: string, locale: (typeof locales)[number]) =>
+    readFileSync(join(distDir, postPath(slug, locale), 'index.html'), 'utf-8');
+
+  it('o carrossel tem --proporcao igual à da foto mais larga, calculada das dimensões do original', async () => {
+    let checked = 0;
+    for (const { slug, photos } of published.filter((item) => item.photos.length > 0)) {
+      const ratio = await expectedRatio(photos);
+      for (const locale of locales) {
+        const tag = /<[^>]*\sdata-carrossel[\s>][^>]*>/.exec(htmlOf(slug, locale))?.[0];
+        expect(tag, `${locale} ${slug}: [data-carrossel]`).toBeDefined();
+        expect(attrOf(tag as string, 'style'), `${locale} ${slug}`).toBe(
+          `--proporcao: ${ratio}`,
+        );
+        checked += 1;
+      }
+    }
+    expect(checked, 'nenhuma postagem com fotos conferida').toBeGreaterThan(0);
+  });
+
+  it('nenhum slide tem bg-papel nem aspect-[3/2]; todo slide tem a classe foto', () => {
+    let slides = 0;
+    for (const { slug, photos } of published.filter((item) => item.photos.length > 0)) {
+      for (const locale of locales) {
+        const tags = [...htmlOf(slug, locale).matchAll(/<li\b[^>]*\sdata-slide[\s>][^>]*>/g)].map(
+          (m) => m[0],
+        );
+        expect(tags.length, `${locale} ${slug}: slides`).toBe(photos.length);
+        for (const tag of tags) {
+          const classes = (attrOf(tag, 'class') ?? '').split(/\s+/);
+          expect(classes, `${locale} ${slug}: foto`).toContain('foto');
+          expect(classes, `${locale} ${slug}: bg-papel`).not.toContain('bg-papel');
+          expect(classes, `${locale} ${slug}: aspect`).not.toContain('aspect-[3/2]');
+          slides += 1;
+        }
+      }
+    }
+    expect(slides, 'nenhum slide conferido').toBeGreaterThan(0);
+  });
+
+  it('cada <img> da foto grande tem width/height do original, srcset (original > 480 px) e sizes', async () => {
+    let checked = 0;
+    for (const { slug, photos } of published.filter((item) => item.photos.length > 0)) {
+      const ratio = await expectedRatio(photos);
+      for (const locale of locales) {
+        const slides = [...htmlOf(slug, locale).matchAll(/<li\b[^>]*\sdata-slide[\s>][\s\S]*?<\/li>/g)];
+        expect(slides.length, `${locale} ${slug}: slides`).toBe(photos.length);
+        for (const [index, slide] of slides.entries()) {
+          const tag = /<img\b[^>]*>/.exec(slide[0])?.[0];
+          expect(tag, `${locale} ${slug}: <img> do slide ${index + 1}`).toBeDefined();
+          const { autoOrient } = await sharp(
+            join(repoRoot, 'public', photos[index].imagem),
+          ).metadata();
+          const where = `${locale} ${slug} #${index + 1}`;
+          expect(attrOf(tag as string, 'width'), `${where}: width`).toBe(String(autoOrient.width));
+          expect(attrOf(tag as string, 'height'), `${where}: height`).toBe(
+            String(autoOrient.height),
+          );
+          expect(attrOf(tag as string, 'sizes'), `${where}: sizes`).toBe(
+            `(min-width: 64rem) min(58vw, calc(${ratio} * 100vh)), min(100vw, calc(${ratio} * 70vh))`,
+          );
+          // Original até 480 px não ganha variante, logo não tem srcset (plano 080).
+          if (autoOrient.width > 480) {
+            expect(attrOf(tag as string, 'srcset'), `${where}: srcset`).toBeTruthy();
+          }
+          checked += 1;
+        }
+      }
+    }
+    expect(checked, 'nenhuma foto conferida').toBeGreaterThan(0);
+  });
+
+  it('o contêiner da dobra não é a grade de 12 colunas', () => {
+    let checked = 0;
+    for (const { slug } of published.filter((item) => item.photos.length > 0)) {
+      for (const locale of locales) {
+        const tag = dobraTag.exec(htmlOf(slug, locale))?.[0];
+        expect(tag, `${locale} ${slug}: contêiner da dobra`).toBeDefined();
+        expect(attrOf(tag as string, 'class'), `${locale} ${slug}`).not.toContain('lg:grid-cols-12');
+        checked += 1;
+      }
+    }
+    expect(checked, 'nenhum contêiner conferido').toBeGreaterThan(0);
+  });
+
+  it('o aviso de idioma, quando existe, é o <p> irmão imediatamente anterior da dobra (regra de CSS)', () => {
+    let withNotice = 0;
+    for (const { slug, enTitle, enBody } of published.filter((i) => i.photos.length > 0)) {
+      for (const locale of locales) {
+        const html = htmlOf(slug, locale);
+        const start = html.search(dobraTag);
+        expect(start, `${locale} ${slug}: dobra`).toBeGreaterThan(0);
+        const before = html.slice(0, start);
+        // O aviso liga quando título ou texto caem no PT na rota EN (RN-06, F-07).
+        const expectNotice = locale === 'en' && (!enTitle?.trim() || !enBody?.trim());
+        expect(before.endsWith('</p>'), `${locale} ${slug}: <p> antes da dobra`).toBe(expectNotice);
+        if (expectNotice) withNotice += 1;
+      }
+    }
+    expect(withNotice, 'nenhuma rota EN com aviso conferida').toBeGreaterThan(0);
+  });
+
+  it('o carrossel tem a classe com-miniaturas só quando há mais de uma foto (plano 088)', () => {
+    // Com uma foto não há miniaturas, e a faixa delas não é descontada da altura da foto.
+    let single = 0;
+    for (const { slug, photos } of published.filter((item) => item.photos.length > 0)) {
+      for (const locale of locales) {
+        const tag = /<[a-z]+\b[^>]*\sdata-carrossel[\s>=][^>]*>/.exec(htmlOf(slug, locale))?.[0];
+        expect(tag, `${locale} ${slug}: [data-carrossel]`).toBeDefined();
+        const classes = (attrOf(tag as string, 'class') ?? '').split(/\s+/);
+        // Hoje só há postagens de uma foto; o ramo de várias vale quando existir uma (plano 088).
+        expect(classes.includes('com-miniaturas'), `${locale} ${slug}: com-miniaturas`).toBe(
+          photos.length > 1,
+        );
+        if (photos.length === 1) single += 1;
+      }
+    }
+    expect(single, 'nenhuma postagem de uma foto conferida').toBeGreaterThan(0);
+  });
+
+  describe('postagem sem fotos não tem carrossel (F-08)', () => {
+    /** O elemento com o atributo `data-carrossel`, não o texto `[data-carrossel]` do script embutido. */
+    const carouselElement = /<[a-z]+\b[^>]*\sdata-carrossel[\s>=]/;
+
+    it('o padrão acha o elemento e ignora o texto do script', () => {
+      expect(carouselElement.test('<script>document.querySelector("[data-carrossel]")</script>')).toBe(
+        false,
+      );
+      expect(carouselElement.test('<div class="carrossel" data-carrossel role="region">')).toBe(true);
+    });
+
+    const withoutPhotos = published.filter((item) => item.photos.length === 0);
+
+    // Sem postagem publicada sem fotos em `content/` não há o que conferir: o teste aparece como
+    // "skipped", não como "passed" sobre um laço vazio.
+    it.skipIf(withoutPhotos.length === 0)(
+      'nenhuma rota de postagem publicada sem fotos tem o elemento',
+      () => {
+        for (const { slug } of withoutPhotos) {
+          for (const locale of locales) {
+            expect(carouselElement.test(htmlOf(slug, locale)), `${locale} ${slug}`).toBe(false);
+          }
+        }
+      },
     );
   });
 });

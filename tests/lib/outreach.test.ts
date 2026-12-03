@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { sortPosts, toCalendarDate } from '../../src/lib/outreach';
+import {
+  FALLBACK_FRAME_RATIO,
+  frameRatio,
+  sortPosts,
+  toCalendarDate,
+} from '../../src/lib/outreach';
 
 const post = (data: string, titulo: string) => ({ data: { data, titulo } });
 
@@ -51,5 +56,36 @@ describe('sortPosts', () => {
     const input = [post('2025-01-01', 'a'), post('2026-01-01', 'b')];
     sortPosts(input);
     expect(input.map((p) => p.data.data)).toEqual(['2025-01-01', '2026-01-01']);
+  });
+});
+
+describe('frameRatio', () => {
+  it('uma foto vertical: a proporção dela', () => {
+    expect(frameRatio([{ width: 1200, height: 1600 }])).toBe(0.75);
+    expect(frameRatio([{ width: 720, height: 1280 }])).toBe(0.5625);
+  });
+
+  it('várias fotos: a da mais larga', () => {
+    expect(
+      frameRatio([
+        { width: 1200, height: 1600 },
+        { width: 1500, height: 1000 },
+      ]),
+    ).toBe(1.5);
+  });
+
+  it('arredonda a 4 casas', () => {
+    expect(frameRatio([{ width: 1000, height: 3000 }])).toBe(0.3333);
+  });
+
+  it('sem fotos: a moldura 3:2 de antes', () => {
+    expect(frameRatio([])).toBe(FALLBACK_FRAME_RATIO);
+    expect(FALLBACK_FRAME_RATIO).toBe(1.5);
+  });
+
+  it('ignora foto sem dimensão positiva', () => {
+    expect(frameRatio([{}])).toBe(1.5);
+    expect(frameRatio([{ width: 0, height: 100 }])).toBe(1.5);
+    expect(frameRatio([{}, { width: 720, height: 1280 }])).toBe(0.5625);
   });
 });

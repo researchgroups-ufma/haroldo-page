@@ -5,11 +5,12 @@
  *  Descrição    : Ordena as postagens de extensão (sabatina "Extensão",
  *                 2026-10-07, Decisão 2): data decrescente, empate por título; e
  *                 converte o instante gravado pelo seletor de data do painel na
- *                 data de calendário de São Luís.
+ *                 data de calendário de São Luís; calcula a proporção da moldura do
+ *                 carrossel da postagem (`frameRatio`, plano 088).
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-10-07
- *  Atualizado em: 2026-10-07
- *  Versão       : 0.1.0
+ *  Atualizado em: 2026-12-02
+ *  Versão       : 0.2.0
  *
  *  Dependências : nenhuma
  *  Entradas     : array de entradas de `extensao`, na forma devolvida por
@@ -71,4 +72,24 @@ export function sortPosts<T extends PostLike>(posts: T[]): T[] {
     (a, b) =>
       b.data.data.localeCompare(a.data.data) || a.data.titulo.localeCompare(b.data.titulo, 'pt-BR'),
   );
+}
+
+/** Proporção da moldura quando nenhuma foto tem dimensão conhecida: a moldura 3:2 de antes do 088. */
+export const FALLBACK_FRAME_RATIO = 1.5;
+
+/**
+ * Proporção (largura ÷ altura) da moldura do carrossel: a da foto mais larga, para que cada foto
+ * apareça no maior tamanho que cabe na moldura comum. Ignora foto sem `width`/`height` positivos.
+ * Desenho de 2026-12-02 ("Enquadramento das fotos de Extensão", parte A), RF-15.
+ *
+ * @param photos Dimensões (px) das fotos da postagem, já na orientação EXIF.
+ * @returns O maior `width / height`, arredondado a 4 casas; `FALLBACK_FRAME_RATIO` se nenhuma foto
+ *   tiver as duas dimensões positivas (inclusive lista vazia).
+ */
+export function frameRatio(photos: { width?: number; height?: number }[]): number {
+  const ratios = photos.flatMap(({ width, height }) =>
+    width !== undefined && height !== undefined && width > 0 && height > 0 ? [width / height] : [],
+  );
+  if (ratios.length === 0) return FALLBACK_FRAME_RATIO;
+  return Math.round(Math.max(...ratios) * 1e4) / 1e4;
 }
