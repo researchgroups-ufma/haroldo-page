@@ -12,7 +12,7 @@
  *                 se um enum mudar sem o dicionário acompanhar.
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-09-16
- *  Atualizado em: 2026-12-02
+ *  Atualizado em: 2026-12-03
  *  Versão       : 0.5.0
  *
  *  Dependências : src/content.config.ts (projetosSchema, disciplinasSchema,
@@ -152,6 +152,9 @@ export const pt = {
     previousPhoto: 'Foto anterior',
     nextPhoto: 'Próxima foto',
     photoLabel: (n: number, alt: string) => `Foto ${n}: ${alt}`,
+    // Plano 088 (ampliação de 2026-12-03): modal da foto ampliada.
+    closePhoto: 'Fechar',
+    photoCount: (n: number, total: number) => `${n} de ${total}`,
   },
   course: {
     back: 'Voltar para Ensino',

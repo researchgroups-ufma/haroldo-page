@@ -5,11 +5,12 @@
  *  Descrição    : Ordena as postagens de extensão (sabatina "Extensão",
  *                 2026-10-07, Decisão 2): data decrescente, empate por título; e
  *                 converte o instante gravado pelo seletor de data do painel na
- *                 data de calendário de São Luís; calcula a proporção da moldura do
- *                 carrossel da postagem (`frameRatio`, plano 088).
+ *                 data de calendário de São Luís; calcula a proporção de cada foto e
+ *                 a da moldura do carrossel da postagem (`photoRatio`, `frameRatios`,
+ *                 plano 088).
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-10-07
- *  Atualizado em: 2026-12-02
+ *  Atualizado em: 2026-12-03
  *  Versão       : 0.2.0
  *
  *  Dependências : nenhuma
@@ -78,18 +79,39 @@ export function sortPosts<T extends PostLike>(posts: T[]): T[] {
 export const FALLBACK_FRAME_RATIO = 1.5;
 
 /**
- * Proporção (largura ÷ altura) da moldura do carrossel: a da foto mais larga, para que cada foto
- * apareça no maior tamanho que cabe na moldura comum. Ignora foto sem `width`/`height` positivos.
- * Desenho de 2026-12-02 ("Enquadramento das fotos de Extensão", parte A), RF-15.
+ * Proporção (largura ÷ altura) de uma foto, arredondada a 4 casas: dá a largura dela na faixa do
+ * carrossel (`--proporcao-foto`). Plano 088, decisão do dono do produto de 2026-12-03.
+ *
+ * @param photo Dimensões (px) da foto, já na orientação EXIF.
+ * @returns `width / height`, ou `undefined` se a foto não tiver as duas dimensões positivas.
+ */
+export function photoRatio({
+  width,
+  height,
+}: {
+  width?: number;
+  height?: number;
+}): number | undefined {
+  if (width === undefined || height === undefined || width <= 0 || height <= 0) return undefined;
+  return Math.round((width / height) * 1e4) / 1e4;
+}
+
+/**
+ * Proporções (largura ÷ altura) que dão a moldura do carrossel: a da foto mais larga fixa a largura
+ * e a da mais alta, a altura, para que cada foto apareça no maior tamanho que cabe na moldura comum
+ * (em postagem mista, a vertical não encolhe até a altura de uma horizontal). Ignora foto sem
+ * `width`/`height` positivos. RF-15; plano 088, decisão do dono do produto de 2026-12-03.
  *
  * @param photos Dimensões (px) das fotos da postagem, já na orientação EXIF.
- * @returns O maior `width / height`, arredondado a 4 casas; `FALLBACK_FRAME_RATIO` se nenhuma foto
- *   tiver as duas dimensões positivas (inclusive lista vazia).
+ * @returns `widest` (maior `width / height`) e `tallest` (o menor), arredondados a 4 casas;
+ *   `FALLBACK_FRAME_RATIO` nos dois se nenhuma foto tiver as duas dimensões positivas (inclusive
+ *   lista vazia).
  */
-export function frameRatio(photos: { width?: number; height?: number }[]): number {
-  const ratios = photos.flatMap(({ width, height }) =>
-    width !== undefined && height !== undefined && width > 0 && height > 0 ? [width / height] : [],
-  );
-  if (ratios.length === 0) return FALLBACK_FRAME_RATIO;
-  return Math.round(Math.max(...ratios) * 1e4) / 1e4;
+export function frameRatios(photos: { width?: number; height?: number }[]): {
+  widest: number;
+  tallest: number;
+} {
+  const ratios = photos.flatMap((photo) => photoRatio(photo) ?? []);
+  if (ratios.length === 0) return { widest: FALLBACK_FRAME_RATIO, tallest: FALLBACK_FRAME_RATIO };
+  return { widest: Math.max(...ratios), tallest: Math.min(...ratios) };
 }

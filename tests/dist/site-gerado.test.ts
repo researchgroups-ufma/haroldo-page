@@ -23,11 +23,13 @@
  *                 Decisões 1 e 9) também.
  *                 RNF-01 (retrato da Home e da Sobre com dimensões do original e variantes WebP em
  *                 `dist/uploads/_webp/`, plano 080, Decisão 3) também.
- *                 RF-15 (foto da postagem de Extensão na proporção dela: `--proporcao`, slides
- *                 sem moldura 3:2, `<img>` com dimensões, plano 088) também.
+ *                 RF-15 (foto da postagem de Extensão na proporção dela, plano 088: `--proporcao`
+ *                 e `--proporcao-alta` da moldura, `--proporcao-foto` de cada slide e
+ *                 `--proporcao-final` da faixa, slides sem moldura 3:2, `<img>` com dimensões,
+ *                 link da foto para o arquivo e o modal da foto ampliada) também.
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-09-23
- *  Atualizado em: 2026-12-02
+ *  Atualizado em: 2026-12-03
  *  Versão       : 0.11.0
  *
  *  Dependências : vitest, gray-matter, node:fs, node:path, node:zlib, src/lib/courses.ts,
@@ -1306,18 +1308,23 @@ describe('foto da postagem na proporção dela (plano 088, RF-15)', () => {
     }));
 
   /**
-   * Proporção da moldura esperada: a da foto mais larga, pelas dimensões `autoOrient` do `sharp` sobre
-   * `public/`, não do `dist/`. Não passa por `frameRatio`: se passasse, um defeito dela mudaria
-   * esperado e obtido juntos e o teste não o veria.
+   * Proporções esperadas, pelas dimensões `autoOrient` do `sharp` sobre `public/`, não do `dist/`: a de
+   * cada foto, a da mais larga (largura da moldura) e a da mais alta (altura da moldura). Não passa por
+   * `frameRatios`: se passasse, um defeito dela mudaria esperado e obtido juntos e o teste não o veria.
    */
-  const expectedRatio = async (photos: Photo[]) => {
-    const sizes = await Promise.all(
+  const expectedRatios = async (photos: Photo[]) => {
+    const round = (ratio: number) => Math.round(ratio * 1e4) / 1e4;
+    const each = await Promise.all(
       photos.map(async ({ imagem }) => {
         const { autoOrient } = await sharp(join(repoRoot, 'public', imagem)).metadata();
-        return { width: autoOrient.width, height: autoOrient.height };
+        return autoOrient.width / autoOrient.height;
       }),
     );
-    return Math.round(Math.max(...sizes.map((size) => size.width / size.height)) * 1e4) / 1e4;
+    return {
+      each: each.map(round),
+      widest: round(Math.max(...each)),
+      tallest: round(Math.min(...each)),
+    };
   };
 
   /** Valor (decodificado) do atributo `name` de uma tag, ou `undefined` se ela não o tem. */
@@ -1332,20 +1339,44 @@ describe('foto da postagem na proporção dela (plano 088, RF-15)', () => {
   const htmlOf = (slug: string, locale: (typeof locales)[number]) =>
     readFileSync(join(distDir, postPath(slug, locale), 'index.html'), 'utf-8');
 
-  it('o carrossel tem --proporcao igual à da foto mais larga, calculada das dimensões do original', async () => {
+  it('o carrossel tem --proporcao e --proporcao-alta iguais às da foto mais larga e da mais alta', async () => {
     let checked = 0;
     for (const { slug, photos } of published.filter((item) => item.photos.length > 0)) {
-      const ratio = await expectedRatio(photos);
+      const { widest, tallest } = await expectedRatios(photos);
       for (const locale of locales) {
         const tag = /<[^>]*\sdata-carrossel[\s>][^>]*>/.exec(htmlOf(slug, locale))?.[0];
         expect(tag, `${locale} ${slug}: [data-carrossel]`).toBeDefined();
         expect(attrOf(tag as string, 'style'), `${locale} ${slug}`).toBe(
-          `--proporcao: ${ratio}`,
+          `--proporcao: ${widest}; --proporcao-alta: ${tallest}`,
         );
         checked += 1;
       }
     }
     expect(checked, 'nenhuma postagem com fotos conferida').toBeGreaterThan(0);
+  });
+
+  it('cada slide tem --proporcao-foto da sua foto, e a faixa, --proporcao-final da última (2026-12-03)', async () => {
+    let checked = 0;
+    for (const { slug, photos } of published.filter((item) => item.photos.length > 0)) {
+      const { each } = await expectedRatios(photos);
+      for (const locale of locales) {
+        const html = htmlOf(slug, locale);
+        const track = /<ul\b[^>]*\sdata-trilho[\s>][^>]*>/.exec(html)?.[0];
+        expect(track, `${locale} ${slug}: [data-trilho]`).toBeDefined();
+        expect(attrOf(track as string, 'style'), `${locale} ${slug}: faixa`).toBe(
+          `--proporcao-final: ${each[each.length - 1]}`,
+        );
+        const slides = [...html.matchAll(/<li\b[^>]*\sdata-slide[\s>][^>]*>/g)].map((m) => m[0]);
+        expect(slides.length, `${locale} ${slug}: slides`).toBe(photos.length);
+        for (const [index, tag] of slides.entries()) {
+          expect(attrOf(tag, 'style'), `${locale} ${slug} #${index + 1}`).toBe(
+            `--proporcao-foto: ${each[index]}`,
+          );
+          checked += 1;
+        }
+      }
+    }
+    expect(checked, 'nenhum slide conferido').toBeGreaterThan(0);
   });
 
   it('nenhum slide tem bg-papel nem aspect-[3/2]; todo slide tem a classe foto', () => {
@@ -1371,7 +1402,7 @@ describe('foto da postagem na proporção dela (plano 088, RF-15)', () => {
   it('cada <img> da foto grande tem width/height do original, srcset (original > 480 px) e sizes', async () => {
     let checked = 0;
     for (const { slug, photos } of published.filter((item) => item.photos.length > 0)) {
-      const ratio = await expectedRatio(photos);
+      const { widest } = await expectedRatios(photos);
       for (const locale of locales) {
         const slides = [...htmlOf(slug, locale).matchAll(/<li\b[^>]*\sdata-slide[\s>][\s\S]*?<\/li>/g)];
         expect(slides.length, `${locale} ${slug}: slides`).toBe(photos.length);
@@ -1387,7 +1418,7 @@ describe('foto da postagem na proporção dela (plano 088, RF-15)', () => {
             String(autoOrient.height),
           );
           expect(attrOf(tag as string, 'sizes'), `${where}: sizes`).toBe(
-            `(min-width: 64rem) min(58vw, calc(${ratio} * 100vh)), min(100vw, calc(${ratio} * 70vh))`,
+            `(min-width: 64rem) min(calc(100vw - 22rem), calc(${widest} * 100vh)), min(100vw, calc(${widest} * 70vh))`,
           );
           // Original até 480 px não ganha variante, logo não tem srcset (plano 080).
           if (autoOrient.width > 480) {
@@ -1431,7 +1462,7 @@ describe('foto da postagem na proporção dela (plano 088, RF-15)', () => {
   });
 
   it('o carrossel tem a classe com-miniaturas só quando há mais de uma foto (plano 088)', () => {
-    // Com uma foto não há miniaturas, e a faixa delas não é descontada da altura da foto.
+    // Com uma foto não há miniaturas nem a coluna delas ao lado da foto.
     let single = 0;
     for (const { slug, photos } of published.filter((item) => item.photos.length > 0)) {
       for (const locale of locales) {
@@ -1446,6 +1477,52 @@ describe('foto da postagem na proporção dela (plano 088, RF-15)', () => {
       }
     }
     expect(single, 'nenhuma postagem de uma foto conferida').toBeGreaterThan(0);
+  });
+
+  it('cada foto grande é um link para o próprio arquivo, com a contagem "N de M" do modal (2026-12-03)', () => {
+    // Sem JS o link abre o arquivo (RNF-02); com JS o script abre o modal e mostra a contagem.
+    const count = { pt: (n: number, t: number) => `${n} de ${t}`, en: (n: number, t: number) => `${n} of ${t}` };
+    let checked = 0;
+    for (const { slug, photos } of published.filter((item) => item.photos.length > 0)) {
+      for (const locale of locales) {
+        const slides = [...htmlOf(slug, locale).matchAll(/<li\b[^>]*\sdata-slide[\s>][\s\S]*?<\/li>/g)];
+        expect(slides.length, `${locale} ${slug}: slides`).toBe(photos.length);
+        for (const [index, slide] of slides.entries()) {
+          const link = /<a\b[^>]*\sdata-ampliar[\s>][^>]*>/.exec(slide[0])?.[0];
+          const where = `${locale} ${slug} #${index + 1}`;
+          expect(link, `${where}: <a data-ampliar>`).toBeDefined();
+          expect(attrOf(link as string, 'href'), `${where}: href`).toBe(photos[index].imagem);
+          expect(attrOf(link as string, 'data-contagem'), `${where}: contagem`).toBe(
+            count[locale](index + 1, photos.length),
+          );
+          checked += 1;
+        }
+      }
+    }
+    expect(checked, 'nenhuma foto conferida').toBeGreaterThan(0);
+  });
+
+  it('o modal da foto ampliada tem "Fechar"/"Close" e as setas só com mais de uma foto (2026-12-03)', () => {
+    const close = { pt: 'Fechar', en: 'Close' };
+    let checked = 0;
+    for (const { slug, photos } of published.filter((item) => item.photos.length > 0)) {
+      for (const locale of locales) {
+        const dialog = /<dialog\b[^>]*\sdata-ampliacao[\s>][\s\S]*?<\/dialog>/.exec(
+          htmlOf(slug, locale),
+        )?.[0];
+        expect(dialog, `${locale} ${slug}: <dialog data-ampliacao>`).toBeDefined();
+        const closeButton = /<button\b[^>]*\sdata-fechar[\s>][^>]*>([\s\S]*?)<\/button>/.exec(
+          dialog as string,
+        );
+        expect(closeButton?.[1].trim(), `${locale} ${slug}: Fechar`).toBe(close[locale]);
+        // Hoje só há postagens de uma foto; o ramo das setas vale quando existir uma de várias.
+        expect(/\sdata-anterior[\s>]/.test(dialog as string), `${locale} ${slug}: setas`).toBe(
+          photos.length > 1,
+        );
+        checked += 1;
+      }
+    }
+    expect(checked, 'nenhum modal conferido').toBeGreaterThan(0);
   });
 
   describe('postagem sem fotos não tem carrossel (F-08)', () => {

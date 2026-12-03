@@ -5,29 +5,31 @@
  *  Projeto      : Site Pessoal Acadêmico — Prof. Haroldo
  *  Descrição    : View de `/extensao/<slug>/` e `/en/outreach/<slug>/`
  *                 (sabatina "Extensão", 2026-10-07): cabeçalho com a seta de
- *                 volta e a data; a partir de `lg`, texto à esquerda e, à direita, a
- *                 foto grande numa moldura da proporção da foto mais larga, sem
- *                 fundo, com altura limitada à área visível (no máximo as 7 colunas),
- *                 e as miniaturas embaixo (de altura fixa, 4rem, e descontadas da altura
- *                 da foto). Abaixo de `lg`, fotos primeiro.
+ *                 volta e a data; a partir de `lg`, texto na largura de leitura e, no
+ *                 espaço à direita, centrado, o par foto e coluna de miniaturas: a
+ *                 moldura tem a largura da foto mais larga e a altura da mais alta,
+ *                 sem fundo, até a altura da área visível. Clique na foto abre o modal
+ *                 da foto ampliada. Abaixo de `lg`, fotos primeiro e miniaturas embaixo.
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-10-07
- *  Atualizado em: 2026-12-02
+ *  Atualizado em: 2026-12-03
  *  Versão       : 0.3.0
  *
  *  Dependências : BaseLayout, PageHeader, FallbackNotice, src/scripts/carousel.ts,
  *                 src/i18n/index.ts (strings), src/i18n/fallback.ts,
  *                 src/lib/routes.ts (routePath), src/lib/date.ts, src/lib/text.ts (toParagraphs,
  *                 metaDescription), src/lib/images.ts (responsiveImage), src/lib/outreach.ts
- *                 (frameRatio)
+ *                 (frameRatios, photoRatio)
  *  Entradas     : props `lang` e `post` (obrigatórias)
  *  Saídas       : HTML estático da página da postagem
  *  Uso          : <PostView lang="pt" post={post} /> em `src/pages/extensao/[slug].astro`;
  *                 <PostView lang="en" post={post} /> em `src/pages/en/outreach/[slug].astro`
  *
  *  Notas        : modelo D dos protótipos de 2026-10-07. O carrossel é uma
- *                 faixa com `scroll-snap` que funciona sem JS (RNF-02); o script
- *                 só liga as miniaturas. Postagem sem foto: o texto fica sozinho,
+ *                 faixa com `scroll-snap` que funciona sem JS (RNF-02), e cada foto é
+ *                 um link para o próprio arquivo; o script liga as miniaturas, recorta
+ *                 a faixa na foto à vista, encosta as miniaturas nela, centra o par e
+ *                 abre o modal. Postagem sem foto: o texto fica sozinho,
  *                 sem moldura vazia (F-08); com uma foto, sem miniaturas. A
  *                 descrição da foto não tem versão em inglês: nas rotas `/en`
  *                 ela leva `lang="pt-BR"` sem ligar o aviso (Decisão 13 da fase 4).
@@ -44,7 +46,7 @@ import { routePath } from '../lib/routes';
 import { formatDate } from '../lib/date';
 import { metaDescription, toParagraphs } from '../lib/text';
 import { responsiveImage, type ResponsiveImage } from '../lib/images';
-import { frameRatio } from '../lib/outreach';
+import { frameRatios, photoRatio } from '../lib/outreach';
 
 export interface Props {
   /** Idioma da rota. Obrigatória. */
@@ -69,8 +71,9 @@ const description = metaDescription(
   [lang === 'en' ? data.en?.corpo : data.corpo],
   t.outreach.description,
 );
-// RF-15, desenho de 2026-12-02 (parte A): `width`/`height`/`srcset` de cada foto vêm do arquivo, e a
-// moldura do carrossel tem a proporção da foto mais larga. `await` só aqui, no frontmatter.
+// RF-15, desenho de 2026-12-02 (parte A) e emenda de 2026-12-03: `width`/`height`/`srcset` de cada foto
+// vêm do arquivo; a moldura do carrossel tem a largura da foto mais larga e a altura da mais alta, e
+// cada foto ocupa na faixa a largura da própria proporção. `await` só aqui, no frontmatter.
 const fotos = data.fotos ?? [];
 const images = new Map<string, ResponsiveImage>(
   await Promise.all(
@@ -83,10 +86,14 @@ const photos = fotos.map((foto) => {
   const { width, height, srcset } = images.get(foto.imagem) ?? {};
   return { src: foto.imagem, alt: portugueseOnly(foto.alt, lang), width, height, srcset };
 });
-const ratio = frameRatio(photos);
-// Largura renderizada da foto: a regra do CSS (`min(coluna, altura-máx × proporção)`) com limites de
-// altura superiores (100vh a partir de lg, 70vh abaixo), para o `sizes` nunca subestimar.
-const sizes = `(min-width: 64rem) min(58vw, calc(${ratio} * 100vh)), min(100vw, calc(${ratio} * 70vh))`;
+const { widest, tallest } = frameRatios(photos);
+// Sem dimensão conhecida, a foto ocupa a moldura inteira.
+const ratioOf = (photo: { width?: number; height?: number }) => photoRatio(photo) ?? widest;
+const lastRatio = photos.length > 0 ? ratioOf(photos[photos.length - 1]) : widest;
+// Largura renderizada da foto: no máximo a da moldura, `min(espaço livre, altura-máx × mais larga)`,
+// com limites superiores (texto no piso de 22rem e 100vh a partir de lg; 70vh abaixo), para o
+// `sizes` nunca subestimar.
+const sizes = `(min-width: 64rem) min(calc(100vw - 22rem), calc(${widest} * 100vh)), min(100vw, calc(${widest} * 70vh))`;
 ---
 
 <BaseLayout title={titulo.text} description={description}>
@@ -106,39 +113,55 @@ const sizes = `(min-width: 64rem) min(58vw, calc(${ratio} * 100vh)), min(100vw, 
       photos.length > 0 && (
         <div
           class:list={['carrossel lg:order-2', photos.length > 1 && 'com-miniaturas']}
-          style={`--proporcao: ${ratio}`}
+          style={`--proporcao: ${widest}; --proporcao-alta: ${tallest}`}
           data-carrossel
           role="region"
           aria-roledescription="carrossel"
           aria-label={t.outreach.photos}
         >
-          <ul data-trilho class="trilho flex snap-x snap-mandatory overflow-x-auto" tabindex="0">
+          <ul
+            data-trilho
+            class="trilho flex snap-x snap-mandatory overflow-x-auto"
+            style={`--proporcao-final: ${lastRatio}`}
+          >
             {photos.map((photo, i) => (
-              <li id={`foto-${i + 1}`} data-slide class="foto w-full shrink-0 snap-start">
-                <img
-                  src={photo.src}
-                  width={photo.width}
-                  height={photo.height}
-                  srcset={photo.srcset}
-                  sizes={sizes}
-                  alt={photo.alt.text}
-                  lang={photo.alt.lang}
-                  loading={i === 0 ? 'eager' : 'lazy'}
-                  decoding="async"
-                  class="h-full w-full object-contain"
-                />
+              <li
+                id={`foto-${i + 1}`}
+                data-slide
+                class="foto shrink-0 snap-start"
+                style={`--proporcao-foto: ${ratioOf(photo)}`}
+              >
+                <a
+                  href={photo.src}
+                  data-ampliar
+                  data-contagem={t.outreach.photoCount(i + 1, photos.length)}
+                  class="ampliar block"
+                >
+                  <img
+                    src={photo.src}
+                    width={photo.width}
+                    height={photo.height}
+                    srcset={photo.srcset}
+                    sizes={sizes}
+                    alt={photo.alt.text}
+                    lang={photo.alt.lang}
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    class="block w-full object-contain"
+                  />
+                </a>
               </li>
             ))}
           </ul>
 
           {photos.length > 1 && (
-            <ul class="miniaturas mt-3 grid grid-cols-5 gap-2 lg:-mb-2 lg:flex lg:overflow-x-auto lg:pb-2">
+            <ul class="miniaturas mt-3 grid grid-cols-5 gap-2 lg:mt-0 lg:flex lg:flex-col lg:overflow-y-auto lg:pb-2">
               {photos.map((photo, i) => (
                 <li class="lg:shrink-0">
                   <a
                     href={`#foto-${i + 1}`}
                     data-marca={i}
-                    class="miniatura block aspect-[3/2] lg:h-16"
+                    class="miniatura block aspect-[3/2]"
                     aria-label={t.outreach.photoLabel(i + 1, photo.alt.text)}
                   >
                     <img
@@ -153,11 +176,47 @@ const sizes = `(min-width: 64rem) min(58vw, calc(${ratio} * 100vh)), min(100vw, 
               ))}
             </ul>
           )}
+
+          <dialog data-ampliacao class="ampliacao" aria-label={t.outreach.photos}>
+            <button type="button" data-fechar class="ampliacao-fechar text-pequeno">
+              {t.outreach.closePhoto}
+            </button>
+            {/* Começa com a primeira foto (HTML válido) e `loading="lazy"`: dentro do `<dialog>`
+                fechado não baixa nada; o script troca os atributos ao abrir. */}
+            <img
+              data-ampliada
+              src={photos[0].src}
+              width={photos[0].width}
+              height={photos[0].height}
+              srcset={photos[0].srcset}
+              sizes="100vw"
+              alt={photos[0].alt.text}
+              lang={photos[0].alt.lang}
+              loading="lazy"
+              decoding="async"
+              class="ampliada"
+            />
+            {photos.length > 1 && (
+              <div class="ampliacao-navegacao text-pequeno">
+                <button type="button" data-anterior aria-label={t.outreach.previousPhoto}>
+                  <svg aria-hidden="true" viewBox="0 0 16 28">
+                    <path d="M15 1 1.5 14 15 27" />
+                  </svg>
+                </button>
+                <span data-contador aria-live="polite" />
+                <button type="button" data-proxima aria-label={t.outreach.nextPhoto}>
+                  <svg aria-hidden="true" viewBox="0 0 16 28">
+                    <path d="M1 1l13.5 13L1 27" />
+                  </svg>
+                </button>
+              </div>
+            )}
+          </dialog>
         </div>
       )
     }
 
-    <div class:list={[photos.length > 0 && 'mt-8 lg:order-1 lg:mt-0 lg:min-w-0 lg:flex-1']}>
+    <div class:list={[photos.length > 0 && 'texto mt-8 lg:order-1 lg:mt-0']}>
       {
         paragraphs.map((paragraph) => (
           <p class="text-corpo max-w-medida mt-4 first:mt-0" lang={corpo.lang}>
@@ -174,48 +233,118 @@ const sizes = `(min-width: 64rem) min(58vw, calc(${ratio} * 100vh)), min(100vw, 
 </script>
 
 <style>
-  /* A moldura tem a proporção da foto mais larga (frameRatio) e cabe na área visível; sem fundo. */
+  /* Moldura comum às fotos, sem fundo (frameRatios; decisões do dono do produto, 2026-12-03): a foto
+     mais larga dá a largura e a mais alta, a altura, até a altura máxima. Na faixa, cada foto ocupa só
+     a própria largura nessa altura (sem passar da moldura), emendada na seguinte; a moldura não muda de
+     tamanho ao trocar de foto, e as miniaturas acompanham a borda da foto à vista (`--recuo-x` e
+     `--recuo-y`, do script). */
   .carrossel {
     --aviso: 0rem;
-    --faixa: 0rem;
     --altura-max: 70svh;
     width: min(100%, calc(var(--altura-max) * var(--proporcao)));
   }
+  .trilho {
+    container-type: size;
+    /* Explícita: com `aspect-ratio`, a faixa não estica sozinha na célula da grade (a partir de lg). */
+    width: 100%;
+    aspect-ratio: var(--proporcao-alta);
+    max-height: var(--altura-max);
+  }
   .foto {
-    aspect-ratio: var(--proporcao);
+    width: min(100cqw, 100cqh * var(--proporcao-foto));
+    height: 100%;
+  }
+  /* O link tem o tamanho exato da foto (largura da foto na faixa, altura pela proporção, no máximo a
+     da faixa): o contorno de foco, por dentro, fica inteiro dentro do recorte. */
+  .foto img {
+    height: auto;
+    max-height: 100cqh;
+    object-position: 0 0;
+  }
+  .ampliar:focus-visible {
+    outline-offset: -2px;
+  }
+  /* Espaçador no fim da faixa: deixa a última foto, se for mais estreita que a moldura, encaixar no
+     começo dela. */
+  .trilho::after {
+    content: '';
+    flex: none;
+    width: calc(100cqw - min(100cqw, 100cqh * var(--proporcao-final)));
+  }
+  /* Abaixo de lg as miniaturas ficam sob a foto e sobem até a borda de baixo dela; o espaço da moldura
+     continua reservado, então o texto não salta. */
+  .miniaturas {
+    transform: translateY(calc(-1 * var(--recuo-y, 0px)));
+  }
+  /* A faixa é recortada exatamente na borda da foto à vista, a mesma que as miniaturas seguem: a foto
+     seguinte não aparece nem recebe clique ao lado, e na troca não passa por baixo das miniaturas. */
+  .com-miniaturas .trilho {
+    clip-path: inset(0 var(--recuo-x, 0px) var(--recuo-y, 0px) var(--recuo-esquerda, 0px));
   }
   /* Aviso de idioma acima da dobra (FallbackNotice: pt-4 + uma linha de text-pequeno,
      1rem + 0.875rem × 1.6 = 2.4rem): a área visível encolhe desse tanto. */
   :global(p) + .dobra .carrossel {
     --aviso: 2.4rem;
   }
-  /* Faixa das miniaturas, a partir de lg: mt-3 (0.75rem) + miniatura de 4rem. Decisão do dono do
-     produto, 2026-12-02 (plano 088): a faixa é descontada da altura da foto. */
-  .carrossel.com-miniaturas {
-    --faixa: 4.75rem;
-  }
   @media (min-width: 64rem) {
     /* A partir de lg o #conteudo rola por dentro e tem altura própria: 100cqh é a área visível. */
     :global(#conteudo:has([data-carrossel])) {
       container-type: size;
     }
+    /* Texto na largura de leitura, sem encolher abaixo de 22rem por causa da foto. */
+    .texto {
+      flex: 0 0 clamp(22rem, 40vw, 38rem);
+      min-width: 0;
+    }
     .carrossel {
-      /* 4,5rem: o pt-8 da dobra acima e 2,5rem de respiro abaixo da foto. */
-      --altura-max: max(16rem, calc(100cqh - 4.5rem - var(--aviso) - var(--faixa)));
-      flex: none;
-      /* No máximo as 7 de 12 colunas (gap de 2rem) da dobra de antes do 088. */
-      width: min(
-        calc((100% - 11 * 2rem) * 7 / 12 + 6 * 2rem),
-        calc(var(--altura-max) * var(--proporcao))
-      );
+      /* Decisões do dono do produto, 2026-12-03 (plano 088): a foto vem logo depois do texto e tem no
+         máximo a altura da área visível (3,5rem: o pt-8 da dobra acima e 1,5rem de respiro abaixo); as
+         miniaturas ficam numa coluna à direita da foto, à vista sem rolar. A foto grande se vê no modal. */
+      --altura-max: max(16rem, calc(100cqh - 3.5rem - var(--aviso)));
+      --coluna-miniaturas: clamp(4rem, 5vw, 5.5rem);
+      /* O carrossel ocupa todo o espaço à direita do texto, e a moldura (no máximo a largura da foto
+         mais larga na altura máxima) fica centrada nele. */
+      flex: 1 1 0;
+      min-width: 0;
+      align-self: flex-start;
+      width: auto;
+      display: grid;
+      grid-template-columns: minmax(0, calc(var(--altura-max) * var(--proporcao)));
+      justify-content: center;
+      /* A faixa deslocada (`translateX`) passa da borda do carrossel na parte recortada; sem este
+         corte, a sobra (até ~50 px com fotos 9:16 e 16:9 juntas) poderia rolar o #conteudo de lado.
+         `clip` não cria área de rolagem, e a parte visível fica sempre dentro do carrossel. */
+      overflow-x: clip;
+    }
+    /* Coluna das miniaturas: mesma altura da foto (o `contain: size` tira a lista do cálculo da
+       altura da linha, e o `stretch` a estica até a foto); com fotos demais, rola por dentro. */
+    .carrossel.com-miniaturas {
+      grid-template-columns:
+        minmax(0, calc(var(--altura-max) * var(--proporcao)))
+        var(--coluna-miniaturas);
+      column-gap: 0.75rem;
+    }
+    /* Decisão do dono do produto, 2026-12-03: o par à vista (foto e miniaturas) fica centrado. A coluna
+       encosta na borda direita da foto (recuo inteiro); faixa e coluna andam metade do recuo cada uma,
+       em sentidos opostos, e o par visível fica no centro também durante a troca de foto. */
+    .com-miniaturas .miniaturas {
+      contain: size;
+      align-self: stretch;
+      transform: translateX(calc(var(--centro, 0px) - 0.5 * var(--recuo-x, 0px)));
+    }
+    /* `--centro` (do script) puxa o par para a esquerda até metade do espaçamento entre texto e
+       carrossel, para os vazios dos dois lados ficarem iguais. */
+    .trilho {
+      transform: translateX(calc(var(--centro, 0px) + 0.5 * var(--recuo-x, 0px)));
+    }
+    /* Com as miniaturas ao lado, o vazio embaixo de uma foto horizontal não precisa de recorte. */
+    .com-miniaturas .trilho {
+      clip-path: inset(0 var(--recuo-x, 0px) 0 var(--recuo-esquerda, 0px));
     }
   }
   .carrossel:global(.pronto) .trilho,
   .carrossel:global(.pronto) .miniaturas {
     scrollbar-width: none;
-  }
-  .trilho:focus-visible {
-    outline-offset: 4px;
   }
   /* Miniatura fora da foto visível fica esmaecida; a visível leva uma régua de tinta embaixo. */
   .miniatura {
@@ -227,8 +356,8 @@ const sizes = `(min-width: 64rem) min(58vw, calc(${ratio} * 100vh)), min(100vw, 
   .miniatura[aria-current] {
     opacity: 1;
   }
-  /* O traço fica a -6px da miniatura, fora dela: o `lg:pb-2 lg:-mb-2` da fileira (que rola, e por isso
-     corta no eixo y) dá o espaço para ele sem acrescentar altura à faixa. */
+  /* O traço fica a -6px da miniatura, fora dela: o `gap-2` entre as miniaturas e, na coluna que rola
+     a partir de lg, o `lg:pb-2` da última dão o espaço para ele. */
   .miniatura[aria-current]::after {
     content: '';
     position: absolute;
@@ -239,5 +368,66 @@ const sizes = `(min-width: 64rem) min(58vw, calc(${ratio} * 100vh)), min(100vw, 
   /* Sem JS nenhuma miniatura está marcada: todas aparecem inteiras. */
   .carrossel:not(:global(.pronto)) .miniatura {
     opacity: 1;
+  }
+  .ampliar {
+    cursor: zoom-in;
+  }
+  /* Modal da foto ampliada (plano 088, 2026-12-03): fundo de tinta, a foto no maior tamanho que cabe
+     na tela (com `sizes="100vw"`, numa tela maior que o arquivo ela é ampliada); fechar no alto,
+     navegação embaixo. */
+  .ampliacao {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 3.5rem 1rem 1rem;
+    border: 0;
+    background: transparent;
+    color: var(--color-papel);
+    overscroll-behavior: contain;
+  }
+  .ampliacao[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+  }
+  .ampliacao::backdrop {
+    background: color-mix(in srgb, var(--color-tinta) 95%, transparent);
+  }
+  .ampliacao :focus-visible {
+    outline-color: var(--color-papel);
+  }
+  .ampliada {
+    width: auto;
+    height: auto;
+    min-height: 0;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .ampliacao-fechar {
+    position: absolute;
+    top: 0.75rem;
+    right: 1rem;
+    padding: 0.5rem 0.75rem;
+  }
+  .ampliacao-navegacao {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .ampliacao-navegacao button {
+    padding: 0.5rem 0.75rem;
+  }
+  .ampliacao-navegacao svg {
+    height: 1.25rem;
+    width: auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
   }
 </style>

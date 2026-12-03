@@ -11,7 +11,7 @@
  *                 do conteúdo não se traduz.
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-09-28
- *  Atualizado em: 2026-12-02
+ *  Atualizado em: 2026-12-03
  *  Versão       : 0.3.0
  *
  *  Dependências : src/i18n/pt.ts (só o tipo `UiStrings`)
@@ -140,6 +140,9 @@ export const en: UiStrings = {
     previousPhoto: 'Previous photo',
     nextPhoto: 'Next photo',
     photoLabel: (n: number, alt: string) => `Photo ${n}: ${alt}`,
+    // Plano 088 (ampliação de 2026-12-03): modal da foto ampliada.
+    closePhoto: 'Close',
+    photoCount: (n: number, total: number) => `${n} of ${total}`,
   },
   course: {
     back: 'All courses',

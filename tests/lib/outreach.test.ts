@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   FALLBACK_FRAME_RATIO,
-  frameRatio,
+  frameRatios,
+  photoRatio,
   sortPosts,
   toCalendarDate,
 } from '../../src/lib/outreach';
@@ -59,33 +60,65 @@ describe('sortPosts', () => {
   });
 });
 
-describe('frameRatio', () => {
-  it('uma foto vertical: a proporção dela', () => {
-    expect(frameRatio([{ width: 1200, height: 1600 }])).toBe(0.75);
-    expect(frameRatio([{ width: 720, height: 1280 }])).toBe(0.5625);
+describe('photoRatio', () => {
+  it('a proporção de cada foto de uma lista mista, arredondada a 4 casas', () => {
+    const photos = [
+      { width: 720, height: 1280 },
+      { width: 1200, height: 1600 },
+      { width: 1600, height: 1067 },
+      { width: 1600, height: 900 },
+    ];
+    expect(photos.map(photoRatio)).toEqual([0.5625, 0.75, 1.4995, 1.7778]);
   });
 
-  it('várias fotos: a da mais larga', () => {
+  it('sem as duas dimensões positivas: undefined', () => {
+    expect(photoRatio({})).toBeUndefined();
+    expect(photoRatio({ width: 1200 })).toBeUndefined();
+    expect(photoRatio({ width: 0, height: 100 })).toBeUndefined();
+    expect(photoRatio({ width: -1200, height: -1600 })).toBeUndefined();
+  });
+});
+
+describe('frameRatios', () => {
+  it('uma foto vertical: a proporção dela nas duas pontas', () => {
+    expect(frameRatios([{ width: 1200, height: 1600 }])).toEqual({ widest: 0.75, tallest: 0.75 });
+    expect(frameRatios([{ width: 720, height: 1280 }])).toEqual({
+      widest: 0.5625,
+      tallest: 0.5625,
+    });
+  });
+
+  it('fotos mistas: a mais larga dá a largura e a mais alta dá a altura', () => {
     expect(
-      frameRatio([
+      frameRatios([
         { width: 1200, height: 1600 },
         { width: 1500, height: 1000 },
+        { width: 1600, height: 900 },
       ]),
-    ).toBe(1.5);
+    ).toEqual({ widest: 1.7778, tallest: 0.75 });
   });
 
   it('arredonda a 4 casas', () => {
-    expect(frameRatio([{ width: 1000, height: 3000 }])).toBe(0.3333);
+    expect(frameRatios([{ width: 1000, height: 3000 }])).toEqual({
+      widest: 0.3333,
+      tallest: 0.3333,
+    });
   });
 
-  it('sem fotos: a moldura 3:2 de antes', () => {
-    expect(frameRatio([])).toBe(FALLBACK_FRAME_RATIO);
+  it('sem fotos: a moldura 3:2 de antes nas duas pontas', () => {
+    expect(frameRatios([])).toEqual({
+      widest: FALLBACK_FRAME_RATIO,
+      tallest: FALLBACK_FRAME_RATIO,
+    });
     expect(FALLBACK_FRAME_RATIO).toBe(1.5);
   });
 
   it('ignora foto sem dimensão positiva', () => {
-    expect(frameRatio([{}])).toBe(1.5);
-    expect(frameRatio([{ width: 0, height: 100 }])).toBe(1.5);
-    expect(frameRatio([{}, { width: 720, height: 1280 }])).toBe(0.5625);
+    expect(frameRatios([{}])).toEqual({ widest: 1.5, tallest: 1.5 });
+    expect(frameRatios([{ width: 0, height: 100 }])).toEqual({ widest: 1.5, tallest: 1.5 });
+    expect(frameRatios([{}, { width: 720, height: 1280 }])).toEqual({
+      widest: 0.5625,
+      tallest: 0.5625,
+    });
   });
 });
