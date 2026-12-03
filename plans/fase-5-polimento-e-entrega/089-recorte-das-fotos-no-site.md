@@ -46,7 +46,8 @@ agora sobre a área recortada.
 **Antes de começar:** confira `Status: DONE` nos planos 080, 081 e 088 e leia o `src/lib/images.ts`,
 o `PostView.astro` e o `OutreachView.astro` **como estão**, não como os planos anteriores os
 descreveram. Os nomes abaixo (`responsiveImage`, `variantPath`, `originalFromVariant`,
-`generateUploadVariants`, `VARIANT_WIDTHS`, o mapa `images`, `frameRatio`) vêm desses planos. Se algum
+`generateUploadVariants`, `VARIANT_WIDTHS`, o mapa `images`, `frameRatios`) vêm desses planos (o 088
+entregou `frameRatios`, com `widest` e `tallest`, no lugar da `frameRatio` do planejamento). Se algum
 não existir com esse nome ou contrato, pare e reporte.
 
 ### `src/lib/crop.ts` (cabeçalho §10.1; TSDoc em tudo que exportar; sem `import`)
@@ -169,7 +170,8 @@ com as dimensões certas (`sharp(...).metadata()` do arquivo gerado: largura = a
   foto **e** recorte (`` `${foto.imagem}#${foto.recorte ? cropKey(...) : ''}` `` ou equivalente) e
   preenchido com `responsiveCrop(foto.imagem, foto.recorte)`. A foto grande e a miniatura do carrossel
   leem do mesmo item. O `src` do `<img>` passa a vir do mapa (é a variante recortada quando houver
-  recorte). A `frameRatio` não muda: ela já recebe `width`/`height`, que agora são os do recorte.
+  recorte). A `frameRatios` e a proporção de cada foto (`--proporcao-foto`, `--proporcao-final`) não mudam: já
+  recebem `width`/`height`, que agora são os do recorte.
 - **`OutreachView.astro`:** a capa usa `responsiveCrop(fotos[0].imagem, fotos[0].recorte)`; `src`,
   `width`, `height`, `srcset` e `sizes` vêm daí. Classes (`aspect-[3/2] object-cover`) ficam.
 - Cabeçalhos §10.1 das duas views (`Dependências` + `src/lib/crop.ts` onde usado, `Atualizado em`,
@@ -187,8 +189,8 @@ com as dimensões certas (`sharp(...).metadata()` do arquivo gerado: largura = a
    foto grande de índice `i` (`[data-slide]` na ordem) tem `width = px.width`, `height = px.height`,
    e `src` e todas as URLs do `srcset` contêm `.<cropKey(px)>.w` e existem em `dist/`; a miniatura de
    índice `i` (quando há mais de uma foto) usa as mesmas URLs; se for a primeira foto, a capa da linha
-   da postagem em `/extensao/` e `/en/outreach/` também. O `--proporcao` do carrossel é a `frameRatio`
-   das dimensões **recortadas**.
+   da postagem em `/extensao/` e `/en/outreach/` também. O `--proporcao` e o `--proporcao-alta` do
+   carrossel e o `--proporcao-foto` de cada slide vêm das dimensões **recortadas**.
 3. **Sem conteúdo com recorte** (é o estado do repositório hoje): o laço da asserção 2 não tem item.
    Neste caso, e só neste, o teste **imprime** `0 fotos com recorte no conteúdo` e passa: o conteúdo é
    do professor, e a prova de ponta a ponta é a postagem temporária do orquestrador (abaixo). Registre a

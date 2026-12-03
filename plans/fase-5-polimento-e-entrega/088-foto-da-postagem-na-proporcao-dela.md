@@ -1,7 +1,7 @@
 # Plano 088 — Foto da postagem de Extensão na proporção dela, sem moldura 3:2 nem fundo (RF-15)
 
-**Status:** TODO
-**RFs cobertos:** RF-15 (página da postagem); RNF-02 (melhoria progressiva: só CSS); F-08 sem mudança. Não fecha item do §12: plano transversal, na pasta da fase em curso (`plans/README.md`, "Terceira exceção registrada")
+**Status:** DONE
+**RFs cobertos:** RF-15 (página da postagem); RNF-02 (melhoria progressiva: só CSS até o ciclo 3; no ciclo 4 o script recorta a faixa e abre o modal, e sem JS a página continua legível e navegável); F-08 sem mudança. Não fecha item do §12: plano transversal, na pasta da fase em curso (`plans/README.md`, "Terceira exceção registrada")
 **Depende de:** plano 080 (`responsiveImage` em `src/lib/images.ts` e a integração `uploadVariants`)
 **Modelo recomendado:** sonnet
 **Agente recomendado:** implementer
@@ -18,11 +18,12 @@ O `<img>` da foto grande sai com `width`, `height`, `srcset` e `sizes` (esta par
 
 ## Arquivos afetados
 
-- `src/lib/outreach.ts` — função pura nova `frameRatio` e a constante `FALLBACK_FRAME_RATIO`
-- `tests/lib/outreach.test.ts` — `describe('frameRatio')` novo
+- `src/lib/outreach.ts` — função pura nova `frameRatio` e a constante `FALLBACK_FRAME_RATIO` (no ciclo 4, `frameRatio` virou `frameRatios`, com `widest` e `tallest`, e entrou `photoRatio`)
+- `tests/lib/outreach.test.ts` — `describe('frameRatio')` novo (no ciclo 4, `frameRatios` e `photoRatio`)
 - `src/views/PostView.astro` — frontmatter, marcação do carrossel e `<style>`
 - `tests/dist/site-gerado.test.ts` — `describe` novo
-- `src/scripts/carousel.ts` — rolagem da fileira de miniaturas até a ativa (acrescentado no ciclo de revisão 1, decisão do orquestrador, 2026-12-03)
+- `src/scripts/carousel.ts` — rolagem da fileira de miniaturas até a ativa (acrescentado no ciclo de revisão 1, decisão do orquestrador, 2026-12-03); no ciclo 4, recorte da faixa, miniaturas na borda da foto, centragem, foco e o modal
+- `src/i18n/pt.ts`, `src/i18n/en.ts`, `tests/i18n/en.test.ts` — strings do modal (`closePhoto`, `photoCount`) e a amostra da função (ciclo 4, decisão do dono do produto, 2026-12-03)
 
 > O executor não toca em arquivo fora desta lista. Se precisar, para e reporta. `Status:` fica `TODO`.
 > Não commite. **`src/lib/images.ts`, `src/views/OutreachView.astro`,
@@ -204,7 +205,8 @@ rodou):
 - [x] `frameRatio` com TSDoc e os testes da lista verdes
 - [x] Slides sem `bg-papel`/`aspect-[3/2]`, carrossel com `--proporcao` igual à `frameRatio` das dimensões reais; asserções de `dist` verdes
 - [x] `<img>` da foto grande com `width`, `height`, `srcset` e `sizes`
-- [x] Miniatura da lista sem mudança; miniaturas do carrossel com altura fixa de 4rem a partir de `lg` e faixa descontada da altura da foto (decisão do dono do produto, 2026-12-02); abaixo de `lg`, sem mudança
+- [x] Miniatura da lista sem mudança; miniaturas do carrossel com altura fixa de 4rem a partir de `lg` e faixa descontada da altura da foto (decisão do dono do produto, 2026-12-02); abaixo de `lg`, sem mudança — **substituído no ciclo 4** (2026-12-03): coluna à direita da foto, na borda da foto à vista, par centrado
+- [x] Ciclo 4: moldura de fotos mistas (`frameRatios`), faixa recortada na foto à vista, modal da foto ampliada; revisão APROVADA no ciclo 3, canários H a P vermelhos
 - [x] Canários A e B vermelhos
 - [x] Verificação no navegador, incluindo várias fotos e sem JS (orquestrador)
 - [x] `lint`, `format:check`, `astro check`, `test:coverage`, `build:pipeline`, `test:dist` verdes, com saída colada
@@ -957,3 +959,171 @@ Postagens temporárias apagadas depois; `git status --short content/` vazio.
 **Achado fora do plano (anterior ao 088):** na rota EN de postagem com várias fotos, o `aria-label` das
 miniaturas sai "Photo N: <alt em PT>" sem `lang`, e o M-07 (`tests/dist/i18n.test.ts`) reprova quando a
 descrição contém uma palavra do dicionário PT (reproduzido com descrições começando por "Foto").
+
+### Ciclo 4 -- ajustes do dono do produto ao ver a página (orquestrador, 2026-12-03)
+
+Commit de trabalho: `f41108b` (o primeiro, `7303a76`, é o dos ciclos 1 a 3). O dono do produto viu a
+página localmente com postagens temporárias (fotos verticais, mistas e um texto longo de lorem ipsum) e
+decidiu, uma rodada de cada vez, com medição no Edge entre elas:
+
+1. **Texto e foto, a partir de `lg`:** a foto vinha encostada à direita, com um vão de ~400 px até o
+   texto. Agora o texto tem a largura de leitura (`clamp(22rem, 40vw, 38rem)`) e o carrossel ocupa o
+   resto da linha. A foto tem no máximo a altura visível do `#conteudo` menos 3,5rem (piso de 16rem).
+   Recusado no caminho: foto na largura toda da coluna, mais alta que a tela ("ficou muito grande").
+2. **Modal da foto ampliada:** clicar na foto abre um `<dialog>` com fundo `--tinta` a 95%, "Fechar"/
+   "Close", setas e ← → (com volta), contagem "N de M"/"N of M". Esc, o botão ou clique fora fecham, e
+   a faixa fica na foto em que o modal parou, com o foco nela. Sem JS o link abre o arquivo (RNF-02).
+   Strings novas `outreach.closePhoto` e `outreach.photoCount`; `previousPhoto`/`nextPhoto` já existiam
+   sem uso.
+3. **Miniaturas numa coluna à direita da foto** (3:2; abaixo de `lg`, a fileira de 5 de antes), à
+   vista sem rolar a página. Recusado: miniaturas na proporção de cada foto (não era o pedido).
+4. **Moldura para fotos mistas:** `frameRatio` virou `frameRatios` (`widest` dá a largura, `tallest`
+   a altura) e `photoRatio` (uma foto). A vertical de uma postagem mista não encolhe mais até a altura
+   das horizontais (306×408 em vez de ~243×324 a 1528×732).
+5. **Miniaturas encostadas na borda da foto à vista,** também durante a rolagem; abaixo de `lg`, a
+   fileira sobe até a borda de baixo. Cada foto ocupa na faixa só a própria largura (`--proporcao-foto`),
+   emendada na seguinte; um `::after` (`--proporcao-final`) deixa a última encaixar. A faixa é recortada
+   (`clip-path`) exatamente na borda da foto à vista: na troca, a foto que entra não passa por baixo das
+   miniaturas, e a vizinha não aparece nem recebe clique. Com zoom de 125% a rolagem anda em passos de
+   0,8 px; parada a menos de 1 px de uma foto, o recorte segue a posição exata dela (`--recuo-esquerda`),
+   sem a linha fina da vizinha.
+6. **Par centrado:** foto e miniaturas ficam centradas no espaço à direita do texto, contando metade
+   do espaçamento de 32 px da dobra (`--centro`).
+
+A faixa saiu da ordem de Tab (o contorno dela seria cortado pelo recorte); o Tab passa pelo link de
+cada foto, com o contorno por dentro (`outline-offset: -2px`), e a faixa vai até a foto focada.
+
+**Arquivos deste ciclo** (além dos da lista acima): `src/i18n/pt.ts`, `src/i18n/en.ts`,
+`tests/i18n/en.test.ts` (amostra de `outreach.photoCount`). `src/lib/images.ts`, `OutreachView.astro`,
+`content.config.ts` e `tina/config.ts` continuam sem mudança.
+
+**Revisão (`code-reviewer`):** ciclo 1 REPROVADO com 10 achados, todos procedentes e corrigidos:
+(1) Tab numa foto dentro do scrollport mas na parte recortada não rolava a faixa → `focusin` leva a
+faixa até ela, no quadro seguinte (a rolagem do próprio foco cancelava a animação); (2) a faixa
+transformada passava até 52 px da borda do carrossel com fotos 9:16 e 16:9 (medido; cabia no
+`px-margem`, sem rolagem) → `overflow-x: clip` no carrossel; (3) as asserções novas de `dist` não viam
+defeito de várias fotos (as postagens publicadas têm uma foto) → `photoRatio` com teste de lista mista,
+`test:dist` com postagens temporárias e canários N, O e P; (4) `ResizeObserver` também no carrossel;
+(5) larguras fracionárias em `emptySpace`; (6) `<img>` do modal com `src` e `loading="lazy"`; (7)
+comentário do modal corrigido; (8) uma só conta de proporção; (9) cabeçalhos §10.1; (10) este registro.
+Ciclo 2 REPROVADO com 2 achados novos, corrigidos: ao fechar o modal depois de navegar, o `focusin`
+levava a faixa de volta à foto do clique (agora segue o foco do quadro; medido com Esc real, clique real
+em "Fechar" e clique real fora: faixa, `aria-current` e foco na foto 3); `lang=""` na foto ampliada da
+rota PT (agora o atributo só é copiado quando existe; PT sem `lang`, EN com `pt-BR`). **Ciclo 3
+APROVADO**, com o portão posterior à última edição.
+
+**Navegador (Edge, `astro dev`, janela de topo 1528×684 com `devicePixelRatio` 1.25, e iframes):**
+
+| Postagem | Janela | Medida |
+|---|---|---|
+| mista (3:4, 3:2, 16:9) | 1528×684 | foto 1: 270×360, texto→foto 125, miniaturas→margem 125; fotos 2 e 3: 488 de largura, a 32 do texto |
+| mista | 1528, 1100, 800, 375 | vão foto–miniaturas 11,6 a 12,0 em todas as fotos (à direita a partir de `lg`, embaixo abaixo) |
+| mista | 1528×684 | janela recortada dentro da foto à vista nas paradas 1→2→3→2→1 (até 0,4 px por dentro); clique 1 e 6 px depois da borda da vertical cai no carrossel, não na foto 2 |
+| 3 verticais | 1528 / 1024 | par centrado: 125/125 e 65/65 |
+| uma foto (`ifma-pedreiras`) | 1528 | 169/169, sem miniaturas |
+| revisor (9:16, 3:4, 3:2) | 1528×684 | `.focus()` na foto 2: faixa 229,6 (alvo 229,5), `aria-current` 2, link = janela; foto 3: 535,2; foto 1: 0 |
+| 9:16 + 16:9 | 1280, 1400, 1528×560 | foto e miniaturas dentro do carrossel; `#conteudo` `scrollWidth = clientWidth` |
+| mista e revisor | 1024×700 a 1528×684, 1024×1100 a 1280×1200 | `#conteudo` `scrollWidth = clientWidth` |
+| modal | 1528×684 | antes de abrir `complete: false`; 456×608 (3:4), 912×608 (3:2), 342×608 (9:16); ao fechar, faixa e foco na foto final |
+| sem JS (`sandbox="allow-same-origin"`) | 1528 / 375 | `ifma-pedreiras` 270×360 / 285×380, link para o arquivo, modal fechado, sem rolagem lateral |
+
+Capturas de tela confirmaram: a sobreposição das miniaturas na troca (antes) e a troca com as fotos
+emendadas (depois); a borda limpa da vertical e da última foto; o par centrado. Cliques reais nas
+miniaturas 2 e 1. **Não exercitado:** a tecla Tab de verdade (a automação não move o foco) e a animação
+com arrasto (só posições congeladas da faixa).
+
+**Canários deste ciclo** (`build:pipeline` + `test:dist`; cada um desfeito e conferido byte a byte):
+
+```
+### Canário H -- tallest errado (frameRatios devolve a mais larga nas duas pontas) (src/lib/outreach.ts)
+build exit 0; test:dist exit 1
+      Tests  1 failed | 85 passed | 1 skipped (87)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/dist/site-gerado.test.ts > foto da postagem na proporção dela (plano 088, RF-15) > o carrossel tem --proporcao e --proporcao-alta iguais às da foto mais larga e da mais alta
+AssertionError: pt ifma-pedreiras: expected '--proporcao: 0.75; --proporcao-alta: …' to be '--proporcao: 0.75; --proporcao-alta: …' // Object.is equality
+### Canário I -- proporção de cada foto fixa em 1.5 (src/views/PostView.astro)
+build exit 0; test:dist exit 1
+      Tests  1 failed | 85 passed | 1 skipped (87)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/dist/site-gerado.test.ts > foto da postagem na proporção dela (plano 088, RF-15) > cada slide tem --proporcao-foto da sua foto, e a faixa, --proporcao-final da última (2026-12-03)
+AssertionError: pt ifma-pedreiras: faixa: expected '--proporcao-final: 1.5' to be '--proporcao-final: 0.75' // Object.is equality
+### Canário J -- contagem PT com outro formato (src/i18n/pt.ts)
+build exit 0; test:dist exit 1
+      Tests  1 failed | 85 passed | 1 skipped (87)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/dist/site-gerado.test.ts > foto da postagem na proporção dela (plano 088, RF-15) > cada foto grande é um link para o próprio arquivo, com a contagem "N de M" do modal (2026-12-03)
+AssertionError: pt ifma-pedreiras #1: contagem: expected '1/1' to be '1 de 1' // Object.is equality
+### Canário K -- botão do modal com outro texto (src/i18n/en.ts)
+build exit 0; test:dist exit 1
+      Tests  1 failed | 85 passed | 1 skipped (87)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/dist/site-gerado.test.ts > foto da postagem na proporção dela (plano 088, RF-15) > o modal da foto ampliada tem "Fechar"/"Close" e as setas só com mais de uma foto (2026-12-03)
+AssertionError: en ifma-pedreiras: Fechar: expected 'Close photo' to be 'Close' // Object.is equality
+### Canário L -- sizes antigo de volta (src/views/PostView.astro)
+build exit 0; test:dist exit 1
+      Tests  1 failed | 85 passed | 1 skipped (87)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/dist/site-gerado.test.ts > foto da postagem na proporção dela (plano 088, RF-15) > cada <img> da foto grande tem width/height do original, srcset (original > 480 px) e sizes
+AssertionError: pt ifma-pedreiras #1: sizes: expected '(min-width: 64rem) min(58vw, calc(0.7…' to be '(min-width: 64rem) min(calc(100vw - 2…' // Object.is equality
+### Canário M -- link da foto sem href (src/views/PostView.astro)
+build exit 0; test:dist exit 1
+      Tests  1 failed | 85 passed | 1 skipped (87)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/dist/site-gerado.test.ts > foto da postagem na proporção dela (plano 088, RF-15) > cada foto grande é um link para o próprio arquivo, com a contagem "N de M" do modal (2026-12-03)
+AssertionError: pt ifma-pedreiras #1: href: expected undefined to be '/uploads/WhatsApp-Image-2026-12-01-at…' // Object.is equality
+### Canário N -- proporção de cada foto = a da mais larga (com postagens temporárias de várias fotos) (src/views/PostView.astro)
+build exit 0; test:dist exit 1
+      Tests  1 failed | 85 passed | 1 skipped (87)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/dist/site-gerado.test.ts > foto da postagem na proporção dela (plano 088, RF-15) > cada slide tem --proporcao-foto da sua foto, e a faixa, --proporcao-final da última (2026-12-03)
+AssertionError: pt 2026-12-02-temporario-varias-fotos #1: expected '--proporcao-foto: 1.7778' to be '--proporcao-foto: 0.75' // Object.is equality
+### Canário O -- widest e tallest trocados no style do carrossel (idem) (src/views/PostView.astro)
+build exit 0; test:dist exit 1
+      Tests  1 failed | 85 passed | 1 skipped (87)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/dist/site-gerado.test.ts > foto da postagem na proporção dela (plano 088, RF-15) > o carrossel tem --proporcao e --proporcao-alta iguais às da foto mais larga e da mais alta
+AssertionError: pt 2026-12-02-temporario-varias-fotos: expected '--proporcao: 0.75; --proporcao-alta: …' to be '--proporcao: 1.7778; --proporcao-alta…' // Object.is equality
+### Canário P -- modal sem setas: o botão de voltar perde o data-anterior (idem) (src/views/PostView.astro)
+build exit 0; test:dist exit 1
+      Tests  1 failed | 85 passed | 1 skipped (87)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/dist/site-gerado.test.ts > foto da postagem na proporção dela (plano 088, RF-15) > o modal da foto ampliada tem "Fechar"/"Close" e as setas só com mais de uma foto (2026-12-03)
+AssertionError: pt 2026-12-02-temporario-varias-fotos: setas: expected false to be true // Object.is equality
+```
+
+**Portão final** (código final, `content/` limpo, build depois dos canários):
+
+```
+$ npm run build:pipeline
+      Tests  166 passed (166)
+14:14:03 [build] 22 page(s) built in 1.74s
+14:14:03 [build] Complete!
+$ npm run test:dist
+ Test Files  2 passed (2)
+      Tests  86 passed | 1 skipped (87)
+$ npm run test:coverage
+ Test Files  28 passed (28)
+      Tests  562 passed (562)
+Statements   : 100% ( 535/535 )
+Branches     : 98.21% ( 331/337 )
+Functions    : 100% ( 150/150 )
+Lines        : 100% ( 465/465 )
+$ npm run lint
+> eslint .
+$ npm run format:check
+Checking formatting...
+All matched files use Prettier code style!
+$ npx astro check
+Result (119 files):
+- 0 errors
+- 0 warnings
+- 0 hints
+$ wc -l src/views/PostView.astro src/lib/outreach.ts src/scripts/carousel.ts (acima de 150: aceito desde a v0.1.71)
+  433 src/views/PostView.astro
+  117 src/lib/outreach.ts
+  276 src/scripts/carousel.ts
+  826 total
+```
+
+`test:dist` com as três postagens temporárias de várias fotos (mista, revisor, 9:16 + 16:9):
+`Tests  86 passed | 1 skipped (87)`. Postagens apagadas depois; `git status --short content/` vazio.

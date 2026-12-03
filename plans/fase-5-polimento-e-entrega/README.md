@@ -5,7 +5,7 @@
 > é o campo `Status:` de cada um. Este arquivo existe para o que não cabe em nenhum dos dois: a
 > ordem, o paralelismo e as armadilhas.
 
-Última atualização: 2026-12-02 — 080 DONE (`55dab07`): variantes WebP de `/uploads` com `sharp` (só larguras menores que o original; o `srcset` termina no original) e o retrato da Home e da Sobre; primeiro build com `sharp` no Workers Builds verde, variante servida em produção; próximo: 088.
+Última atualização: 2026-12-03 — 088 DONE (`7303a76`, `f41108b`): foto da postagem de Extensão na proporção dela, sem fundo; moldura das fotos mistas pela mais larga e pela mais alta, miniaturas numa coluna na borda da foto à vista, par centrado e modal da foto ampliada (decisões do dono do produto ao ver a página); sem push; próximo: 081.
 
 **A fase está parcialmente fatiada.** Têm plano só os itens da auditoria de qualidade de 2026-10-12
 (075–085, sabatina
@@ -36,7 +36,7 @@ atingidas.*
 | 085 | 🧑 Indexação no domínio próprio, HSTS e "Always Use HTTPS" — **BLOQUEADO pela Q-05** | ⬜ TODO | orquestrador + **stakeholder** | nenhum | — |
 | 086 | Link opcional em aula e lista; item vazio descartado no painel (RF-07, RF-24, F-09) | ✅ DONE | agente (sonnet) + orquestrador (painel, produção) | implementer | `19ece89` |
 | 087 | Dependências atualizadas para o portão de audit voltar a verde, na branch `atualiza-dependencias` (RNF-07, RNF-08, ADR-0010) | ✅ DONE | agente (sonnet) + orquestrador (painel, PR, merge, produção) | implementer | `7ea9400`…`a018b50` |
-| 088 | Foto da postagem de Extensão na proporção dela, sem moldura 3:2 nem fundo (RF-15; design de 2026-12-02) | ⬜ TODO | agente (sonnet) + orquestrador (navegador, PRD, identidade) | implementer | — |
+| 088 | Foto da postagem de Extensão na proporção dela, sem moldura 3:2 nem fundo (RF-15; design de 2026-12-02) | ✅ DONE | agente (sonnet) + orquestrador (navegador, PRD, identidade) | implementer | `7303a76`, `f41108b` |
 | 089 | Recorte das fotos de Extensão no site: campo `recorte` (escondido no painel), variantes recortadas e as três `<img>` (RF-15, D-06) | ⬜ TODO | agente (sonnet) + orquestrador (postagem temporária, navegador, PRD) | implementer | — |
 | 090 | Campo "Enquadramento" no painel com `react-image-crop` (RF-15, F-09) | ⬜ TODO | agente (sonnet) + orquestrador (portão no painel, painel de produção, §7.2) | implementer | — |
 

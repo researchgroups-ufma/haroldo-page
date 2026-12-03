@@ -346,14 +346,29 @@ Sabatina "Extensão" (2026-10-07), modelo D dos protótipos. Em inglês, `/en/ou
   linhas e, à direita, a primeira foto (3:2, `alt=""`). A linha inteira é o link.
 - Sem postagem publicada: "Nenhuma postagem publicada ainda."
 - **Postagem** `/extensao/[slug]`: `PageHeader` com a seta de volta para `/extensao/`, o
-  **titulo** e a **data** como meta. A partir de `lg`, dobra 5/7: **corpo** em parágrafos à
-  esquerda; à direita, a foto grande numa moldura 3:2 que mostra a foto inteira, sem corte, sobre
-  `--papel`, e embaixo as miniaturas das **fotos[]** (até 5). Abaixo de `lg`, fotos antes do texto.
-- O carrossel é uma faixa com `scroll-snap`: sem JS rola com o dedo, a roda ou o teclado, e cada
-  miniatura é um link para a âncora da foto. Com JS, a miniatura rola só a faixa, a foto visível
-  marca a miniatura (`aria-current`: opacidade cheia e traço de 1 px embaixo; as outras ficam a 55%)
-  e a barra de rolagem da faixa some. Uma foto só: sem miniaturas. Nenhuma foto: o texto fica
-  sozinho (F-08).
+  **titulo** e a **data** como meta. A partir de `lg`: **corpo** em parágrafos à esquerda, na
+  largura de leitura (`clamp(22rem, 40vw, 38rem)`); no espaço à direita, a foto grande inteira, na
+  proporção dela, **sem fundo**, com a altura limitada à área visível do `#conteudo` (menos 3,5rem,
+  piso de 16rem), e as miniaturas das **fotos[]** (até 5, 3:2) numa coluna à direita da foto. O par
+  foto e miniaturas fica centrado no espaço à direita do texto (plano 088, decisões do dono do
+  produto de 2026-12-03). Abaixo de `lg`, fotos antes do texto, altura máxima `70svh` e miniaturas
+  numa fileira embaixo da foto.
+- **Várias fotos:** a moldura tem a largura da foto mais larga e a altura da mais alta; cada foto
+  aparece no maior tamanho que cabe, encostada no canto de cima à esquerda, e a página não pula ao
+  trocar de foto. Na faixa, cada foto ocupa só a própria largura, emendada na seguinte, e a faixa é
+  recortada na borda da foto à vista: a vizinha não aparece nem recebe clique. As miniaturas ficam a
+  0,75rem da borda da foto à vista (à direita a partir de `lg`, embaixo abaixo dele) e, na troca,
+  acompanham a rolagem junto com o recorte.
+- O carrossel é uma faixa com `scroll-snap`: sem JS rola com o dedo ou a roda, cada miniatura é um
+  link para a âncora da foto e cada foto é um link para o próprio arquivo. Com JS, a miniatura rola
+  só a faixa, a foto visível marca a miniatura (`aria-current`: opacidade cheia e traço de 1 px
+  embaixo; as outras ficam a 55%), a barra de rolagem da faixa some e a coluna de miniaturas, quando
+  rola, acompanha a marcada. O Tab passa por cada foto, com o contorno de foco por dentro dela. Uma
+  foto só: sem miniaturas. Nenhuma foto: o texto fica sozinho (F-08).
+- **Foto ampliada:** clicar na foto abre um modal (`<dialog>`) com a foto no tamanho da tela (sem
+  passar do arquivo) sobre fundo `--tinta` a 95%, "Fechar" no alto, setas e "2 de 3" embaixo (só
+  com mais de uma foto; ← → também passam, com volta). Esc, "Fechar" ou clique fora fecham, e a
+  faixa fica na foto em que o modal parou, com o foco nela.
 - A descrição da foto (**alt**, obrigatória) não tem versão em inglês: nas rotas `/en` leva
   `lang="pt-BR"` sem ligar o aviso.
 

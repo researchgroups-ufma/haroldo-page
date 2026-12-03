@@ -296,3 +296,8 @@ Uma entrada por plano promovido a DONE, a partir do 074, sempre no fim desta se�
   build, variantes WebP só nas larguras menores que ele; o `srcset` termina no próprio original (a `w960` WebP do
   retrato saía maior que o JPEG). Retrato da Home e da Sobre com `srcset`/`sizes`; no `astro dev`, variantes servidas
   sob demanda, contidas em `public/uploads`. Primeiro build com `sharp` no Workers Builds verde. Três ciclos de revisão.
+
+- **2026-12-03 — 088 DONE** (`7303a76`, `f41108b`): a foto da postagem de Extensão aparece na proporção dela, sem fundo;
+  depois de ver a página, o dono do produto decidiu a moldura das fotos mistas (largura da mais larga, altura da mais
+  alta), as miniaturas numa coluna na borda da foto à vista, o par centrado e o modal da foto ampliada. Três ciclos de
+  revisão no ciclo 4 (e três antes); sem push.

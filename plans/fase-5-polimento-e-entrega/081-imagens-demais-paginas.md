@@ -57,7 +57,7 @@ isso não é deste plano (ver o plano 085, pré-condição L-9).
 | `ResearchView.astro:126` (palco, só a partir de `lg`) | `lg:col-span-5` de 12 | `(min-width: 64rem) 40vw, 100vw` |
 | `ResearchView.astro:180` e `:240` (`lg:hidden`) | `w-full` | `100vw` |
 | `OutreachView.astro:100` | `w-24 sm:w-40` | `(min-width: 40rem) 160px, 96px` |
-| `PostView.astro`, `.miniatura` | 1/5 da largura da foto | `(min-width: 64rem) 12vw, 20vw` |
+| `PostView.astro`, `.miniatura` | coluna `clamp(4rem, 5vw, 5.5rem)` a partir de `lg` (plano 088, 2026-12-03); 1/5 da foto abaixo | `(min-width: 64rem) 88px, 20vw` |
 
 Os valores são aproximações para cima; o orquestrador confere o `currentSrc` no navegador e pode
 ajustá-los, registrando na Evidência.
