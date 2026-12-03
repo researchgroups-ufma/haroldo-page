@@ -20,11 +20,11 @@ dele.
 
 ## Abordagens consideradas
 
-| | Abordagem | Troca | Escolha |
-|---|---|---|---|
-| A | A moldura segue a proporção da foto e cabe na área visível | Foto inteira, sem cinza; vertical não cresce no notebook (cresce no celular) | **Primeiro** |
-| B | Foto na largura da coluna, na proporção dela | Vertical grande, mas exige rolar para vê-la inteira | Descartada |
-| C | Recorte no painel | Preenche a área; custo de campo próprio no Tina e um passo a mais por foto | **Depois do A** |
+|     | Abordagem                                                  | Troca                                                                        | Escolha         |
+| --- | ---------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------- |
+| A   | A moldura segue a proporção da foto e cabe na área visível | Foto inteira, sem cinza; vertical não cresce no notebook (cresce no celular) | **Primeiro**    |
+| B   | Foto na largura da coluna, na proporção dela               | Vertical grande, mas exige rolar para vê-la inteira                          | Descartada      |
+| C   | Recorte no painel                                          | Preenche a área; custo de campo próprio no Tina e um passo a mais por foto   | **Depois do A** |
 
 Limite que orienta tudo: num espaço horizontal, uma foto vertical só fica grande se ficar mais alta
 que a tela ou se for cortada.
