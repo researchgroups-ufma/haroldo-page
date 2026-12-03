@@ -21,10 +21,12 @@
  *                 Decisão 6, plano 077) também.
  *                 RF-30 (Open Graph, Twitter card e `dist/og.png` 1200x630, plano 078,
  *                 Decisões 1 e 9) também.
+ *                 RNF-01 (retrato da Home e da Sobre com dimensões do original e variantes WebP em
+ *                 `dist/uploads/_webp/`, plano 080, Decisão 3) também.
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-09-23
  *  Atualizado em: 2026-12-02
- *  Versão       : 0.9.0
+ *  Versão       : 0.10.0
  *
  *  Dependências : vitest, gray-matter, node:fs, node:path, node:zlib, src/lib/courses.ts,
  *                 src/i18n, src/lib/routes.ts, src/lib/text.ts
@@ -50,6 +52,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import matter from 'gray-matter';
+import sharp from 'sharp';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { courseSlug } from '../../src/lib/courses';
 import { strings } from '../../src/i18n';
@@ -1225,5 +1228,62 @@ describe('Open Graph e Twitter card (RF-30, Decisões 1 e 9)', () => {
     expect(bytes.subarray(12, 16).toString('latin1')).toBe('IHDR');
     expect(bytes.readUInt32BE(16), 'largura').toBe(1200);
     expect(bytes.readUInt32BE(20), 'altura').toBe(630);
+  });
+});
+
+describe('imagens de /uploads (RNF-01, Decisão 3)', () => {
+  const portraitSrc = '/uploads/profile.jpg';
+  const portraitPages = ['index.html', 'sobre/index.html', 'en/index.html', 'en/about/index.html'];
+
+  /** Valor (decodificado) do atributo `name` de uma tag, ou `undefined` se ela não o tem. */
+  const attrOf = (tag: string, name: string) => {
+    const raw = new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1];
+    return raw === undefined ? undefined : decodeAttr(raw);
+  };
+
+  it('o retrato tem width/height do original e srcset com variantes existentes e o original por último', async () => {
+    // O esperado vem do `sharp` sobre o original em `public/`, não do `dist/`.
+    const { autoOrient } = await sharp(join(repoRoot, 'public', portraitSrc)).metadata();
+    let checkedVariants = 0;
+    for (const page of portraitPages) {
+      const html = readFileSync(join(distDir, page), 'utf-8');
+      const tag = [...html.matchAll(/<img\b[^>]*>/g)]
+        .map((m) => m[0])
+        .find((candidate) => attrOf(candidate, 'src') === portraitSrc);
+      expect(tag, `${page}: <img> do retrato`).toBeDefined();
+      expect(attrOf(tag as string, 'width'), `${page}: width`).toBe(String(autoOrient.width));
+      expect(attrOf(tag as string, 'height'), `${page}: height`).toBe(String(autoOrient.height));
+      expect(attrOf(tag as string, 'sizes'), `${page}: sizes`).toBeDefined();
+      const srcset = attrOf(tag as string, 'srcset');
+      expect(srcset, `${page}: srcset`).toBeTruthy();
+      const entries = (srcset as string)
+        .split(',')
+        .map((item) => item.trim())
+        .filter((item) => item !== '');
+      // O original fecha o srcset, com a largura `autoOrient`; as outras entradas são variantes.
+      expect(entries.at(-1), `${page}: último candidato do srcset`).toBe(
+        `${portraitSrc} ${autoOrient.width}w`,
+      );
+      const variants = entries.slice(0, -1);
+      expect(variants.length, `${page}: nenhuma variante no srcset`).toBeGreaterThan(0);
+      for (const entry of variants) {
+        const [url, descriptor] = entry.split(' ');
+        const declared = Number(descriptor.replace('w', ''));
+        const file = join(distDir, url);
+        expect(existsSync(file), `${page}: ${url} ausente em dist/`).toBe(true);
+        expect((await sharp(file).metadata()).width, `${page}: largura de ${url}`).toBe(declared);
+        checkedVariants += 1;
+      }
+    }
+    expect(checkedVariants, 'nenhuma variante conferida').toBeGreaterThan(0);
+  });
+
+  it('o original continua em dist/ e public/uploads/_webp não existe', () => {
+    expect(existsSync(join(distDir, 'uploads', 'profile.jpg')), 'dist/uploads/profile.jpg').toBe(
+      true,
+    );
+    expect(existsSync(join(repoRoot, 'public', 'uploads', '_webp')), 'public/uploads/_webp').toBe(
+      false,
+    );
   });
 });

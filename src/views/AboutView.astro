@@ -11,11 +11,11 @@
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-09-30
  *  Atualizado em: 2026-12-02
- *  Versão       : 0.1.1
+ *  Versão       : 0.1.2
  *
  *  Dependências : BaseLayout, ExternalLink, PageHeader, TimelineSection,
  *                 src/i18n/fallback.ts, src/i18n/index.ts (strings),
- *                 src/lib/config.ts (siteConfig, `Locale`), src/lib/profile.ts,
+ *                 src/lib/config.ts (siteConfig, `Locale`), src/lib/images.ts (responsiveImage), src/lib/profile.ts,
  *                 src/lib/text.ts (toParagraphs), src/lib/published.ts (requireSingleton),
  *                 astro:content (getCollection)
  *  Entradas     : prop `lang` (obrigatória); coleção `perfil` (singleton)
@@ -38,6 +38,7 @@ import { siteConfig, type Locale } from '../lib/config';
 import { profileLinks } from '../lib/profile';
 import { strings } from '../i18n';
 import { toParagraphs } from '../lib/text';
+import { responsiveImage } from '../lib/images';
 import { requireSingleton } from '../lib/published';
 
 export interface Props {
@@ -50,6 +51,9 @@ const t = strings(lang);
 
 // `perfil` é singleton (plano 039): `requireSingleton` estoura se o painel não tiver exatamente 1 item.
 const perfil = requireSingleton(await getCollection('perfil'), 'perfil').data;
+
+// RNF-01 (sabatina 'Lacunas da auditoria de qualidade', Decisão 3): dimensões do original e variantes WebP.
+const retrato = perfil.foto ? await responsiveImage(perfil.foto) : undefined;
 
 // RN-06: `bio` resolvida por idioma; o `lang` vai no contêiner dos parágrafos.
 const bio = localize(perfil.bio, perfil.en?.bio, lang);
@@ -102,12 +106,11 @@ const timelines: Timeline[] = [
         class="flex min-h-0 flex-1 flex-col justify-end gap-6 sm:flex-row sm:items-end sm:justify-start"
       >
         {
-          perfil.foto && (
+          retrato && (
             <img
-              src={perfil.foto}
               alt={t.site.portraitAlt(siteConfig.displayName)}
-              width="960"
-              height="1280"
+              {...retrato}
+              sizes="(min-width: 64rem) 240px, (min-width: 40rem) 192px, 160px"
               decoding="async"
               class="aspect-[3/4] w-40 object-cover sm:w-48 lg:h-full lg:max-h-[20rem] lg:w-auto"
             />

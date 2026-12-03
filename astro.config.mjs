@@ -7,6 +7,7 @@ import sitemap from '@astrojs/sitemap';
 import { existsSync, renameSync, rmdirSync } from 'node:fs';
 import { URL, fileURLToPath } from 'node:url';
 import { alternateLinks } from './src/lib/routes.ts';
+import { generateUploadVariants, renderVariant } from './src/lib/images.ts';
 
 // astro.config.mjs roda em Node antes de o Astro/Vite aplicar `.env` ao
 // processo — `process.env.PUBLIC_SITE_URL` ficaria sempre `undefined` quando
@@ -35,6 +36,38 @@ const english404FileName = {
       if (!existsSync(generated)) return;
       renameSync(generated, `${outDir}en/404.html`);
       rmdirSync(folder);
+    },
+  },
+};
+
+// RNF-01 (sabatina 'Lacunas da auditoria de qualidade', Decisão 3): o Astro não otimiza arquivos de
+// `public/`, então as variantes WebP que as páginas citam em `/uploads/_webp/` são gravadas em `dist/`
+// depois do build, a partir de `public/uploads/`. O original continua servido. No `astro dev` as
+// variantes não existem em disco: o gancho `astro:server:setup` as gera sob demanda.
+/** @type {import('astro').AstroIntegration} */
+const uploadVariants = {
+  name: 'upload-variants',
+  hooks: {
+    'astro:server:setup': ({ server }) => {
+      const publicDir = fileURLToPath(new URL('./public/', import.meta.url));
+      server.middlewares.use(async (req, res, next) => {
+        const path = (req.url ?? '').split('?')[0];
+        if (!path.startsWith('/uploads/_webp/')) return next();
+        try {
+          const body = await renderVariant(publicDir, decodeURIComponent(path));
+          if (!body) return next();
+          res.setHeader('Content-Type', 'image/webp');
+          res.end(body);
+        } catch (error) {
+          next(error);
+        }
+      });
+    },
+    'astro:build:done': async ({ dir }) => {
+      await generateUploadVariants(
+        fileURLToPath(dir),
+        fileURLToPath(new URL('./public/', import.meta.url)),
+      );
     },
   },
 };
@@ -72,14 +105,17 @@ function withAlternateLinks(item) {
  *                 e o plugin de dev do TinaCMS que resolve `/admin` sem sufixo
  *                 durante `astro dev`, a integração inline que grava a
  *                 404 em inglês como `dist/en/404.html` (RF-27, plano 068) e o
- *                 sitemap bilíngue (RF-30, plano 071).
+ *                 sitemap bilíngue (RF-30, plano 071) e a integração que grava as
+ *                 variantes WebP de `public/uploads/` em `dist/` (RNF-01, plano 080), também sob demanda
+ *                 no `astro dev` (`astro:server:setup`).
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-09-01
- *  Atualizado em: 2026-10-02
- *  Versão       : 0.4.0
+ *  Atualizado em: 2026-12-02
+ *  Versão       : 0.5.1
  *
  *  Dependências : astro, @tailwindcss/vite, @tinacms/astro (tinaAdminDevRedirect), vite (loadEnv),
- *                 @astrojs/sitemap, src/lib/routes.ts (`alternateLinks`), node:fs, node:url
+ *                 @astrojs/sitemap, src/lib/routes.ts (`alternateLinks`), src/lib/images.ts
+ *                 (`generateUploadVariants`, `renderVariant`), node:fs, node:url
  *  Entradas     : variável de ambiente PUBLIC_SITE_URL (opcional), lida via
  *                 `loadEnv` do `.env`/ambiente real — ver nota acima
  *  Saídas       : configuração consumida pelo CLI do Astro (`astro build`/`astro dev`)
@@ -100,6 +136,7 @@ export default defineConfig({
   site: PUBLIC_SITE_URL ?? 'https://haroldo-page.and-near.workers.dev',
   integrations: [
     english404FileName,
+    uploadVariants,
     sitemap({
       filter: isIndexablePage,
       serialize: withAlternateLinks,

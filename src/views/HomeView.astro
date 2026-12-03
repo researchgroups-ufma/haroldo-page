@@ -10,11 +10,11 @@
  *  Autor        : Desenvolvedor
  *  Criado em    : 2026-09-30
  *  Atualizado em: 2026-12-02
- *  Versão       : 0.3.1
+ *  Versão       : 0.3.2
  *
  *  Dependências : BaseLayout, ExternalLink, ProfileLists, SiteNav, src/i18n/fallback.ts,
  *                 src/lib/config.ts (siteConfig, `Locale`),
- *                 src/lib/profile.ts, src/i18n/index.ts (strings),
+ *                 src/lib/images.ts (responsiveImage), src/lib/profile.ts, src/i18n/index.ts (strings),
  *                 src/lib/published.ts (requireSingleton), astro:content (getCollection)
  *  Entradas     : prop `lang` (obrigatória); coleção `perfil` (singleton)
  *  Saídas       : HTML estático do corpo da Home
@@ -35,6 +35,7 @@ import { strings } from '../i18n';
 import { localize, localizeOptional } from '../i18n/fallback';
 import { siteConfig, type Locale } from '../lib/config';
 import { profileLinks } from '../lib/profile';
+import { responsiveImage } from '../lib/images';
 import { requireSingleton } from '../lib/published';
 
 export interface Props {
@@ -47,6 +48,9 @@ const t = strings(lang);
 
 // `perfil` é singleton (plano 039): `requireSingleton` estoura se o painel não tiver exatamente 1 item.
 const perfil = requireSingleton(await getCollection('perfil'), 'perfil').data;
+
+// RNF-01 (sabatina 'Lacunas da auditoria de qualidade', Decisão 3): dimensões do original e variantes WebP.
+const retrato = perfil.foto ? await responsiveImage(perfil.foto) : undefined;
 
 // RN-06: campo traduzível resolvido por idioma; `item.en` viaja dentro do item (Decisão 7).
 const cargo = localize(perfil.cargo, perfil.en?.cargo, lang);
@@ -85,12 +89,11 @@ const links = profileLinks(perfil.links, perfil.cv_url, t.about.links);
       class="mt-10 grid min-h-0 flex-1 items-end lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] lg:gap-x-8"
     >
       {
-        perfil.foto && (
+        retrato && (
           <img
-            src={perfil.foto}
             alt={t.site.portraitAlt(siteConfig.displayName)}
-            width="960"
-            height="1280"
+            {...retrato}
+            sizes="(min-width: 64rem) 288px, (min-width: 40rem) 176px, 144px"
             fetchpriority="high"
             decoding="async"
             class="aspect-[3/4] w-36 object-cover sm:w-44 lg:col-span-3 lg:col-start-7 lg:h-full lg:max-h-[24rem] lg:w-auto"
