@@ -40,6 +40,11 @@ tema `src/lib/code-theme.ts`) emite `style="color:#…"` (42+32+10 ocorrências)
 pela CSSOM (`el.style.x = …`, `setProperty`: `BaseLayout.astro:147`, `ScrollBar.astro:123-124`,
 `course-tabs.ts:48-49`, `publications-accordion.ts:129-166`), o que a CSP não bloqueia.
 
+**Acréscimo de 2026-12-02 (plano 088):** a postagem de Extensão com foto passa a ter um atributo
+`style="--proporcao: …"` no `[data-carrossel]` (`src/views/PostView.astro`), com a proporção da
+moldura, que varia por postagem. É atributo `style`, como o do Shiki: entra na mesma medição e no
+mesmo ramo. Se o 088 ainda não estiver DONE quando este plano rodar, confira o `dist/` antes de medir.
+
 **Como o Astro 7.2.10 monta a política** (`node_modules/astro/dist/runtime/server/render/csp.js`;
 schema em `node_modules/astro/dist/core/config/schemas/base.js:244-259` e
 `node_modules/astro/dist/core/csp/config.js`): `script-src 'self'` + hashes e `style-src 'self'` +

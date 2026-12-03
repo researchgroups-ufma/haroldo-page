@@ -36,6 +36,9 @@ atingidas.*
 | 085 | 🧑 Indexação no domínio próprio, HSTS e "Always Use HTTPS" — **BLOQUEADO pela Q-05** | ⬜ TODO | orquestrador + **stakeholder** | nenhum | — |
 | 086 | Link opcional em aula e lista; item vazio descartado no painel (RF-07, RF-24, F-09) | ✅ DONE | agente (sonnet) + orquestrador (painel, produção) | implementer | `19ece89` |
 | 087 | Dependências atualizadas para o portão de audit voltar a verde, na branch `atualiza-dependencias` (RNF-07, RNF-08, ADR-0010) | ✅ DONE | agente (sonnet) + orquestrador (painel, PR, merge, produção) | implementer | `7ea9400`…`a018b50` |
+| 088 | Foto da postagem de Extensão na proporção dela, sem moldura 3:2 nem fundo (RF-15; design de 2026-12-02) | ⬜ TODO | agente (sonnet) + orquestrador (navegador, PRD, identidade) | implementer | — |
+| 089 | Recorte das fotos de Extensão no site: campo `recorte` (escondido no painel), variantes recortadas e as três `<img>` (RF-15, D-06) | ⬜ TODO | agente (sonnet) + orquestrador (postagem temporária, navegador, PRD) | implementer | — |
+| 090 | Campo "Enquadramento" no painel com `react-image-crop` (RF-15, F-09) | ⬜ TODO | agente (sonnet) + orquestrador (portão no painel, painel de produção, §7.2) | implementer | — |
 
 **Numeração é global e contínua e não é ordem de execução.** Os números 027 e 029 vieram da fase 2
 e **não foram renumerados** — a convenção do `plans/README.md` é que um "plano 027" identifique um
@@ -99,7 +102,7 @@ verificação foi dividida em vez de a ordem mudar (ver "Armadilhas", item 3).
 075 ──────────────────────────────┬──→ 082 ──→ 084
 076 ──→ 077 ──→ 078 ──────────────┘     │
 079                                     083
-080 ──→ 081
+080 ──→ 088 ──→ 081 ──→ 089 ──→ 090
 075 (obrigatório) + 076..084 (recomendados) + Q-05 + migração do domínio ──→ 085
 ```
 
@@ -107,7 +110,10 @@ verificação foi dividida em vez de a ordem mudar (ver "Armadilhas", item 3).
 |---|---|---|
 | 077 | 076 | usa os textos de Ensino e de Extensão como reserva |
 | 078 | — | sem dependência de código; depois do 077 para o `og:description` sair por página |
-| 081 | 080 | usa `src/lib/images.ts` e a integração |
+| 081 | 080, 088 | usa `src/lib/images.ts` e a integração; a foto grande da postagem e o mapa `images` do `PostView` vêm do 088 |
+| 088 | 080 | lê as dimensões das fotos com `responsiveImage`; decisão do dono do produto em 2026-12-02: executar 080 → 088 → 081, antes do 079 |
+| 089 | 088, 081 | estende `src/lib/images.ts` e o mapa `images` do `PostView`, e a asserção geral de `<img>` do 080/081 |
+| 090 | 089 | usa o campo `recorte` e o `src/lib/crop.ts`; o site já precisa aplicar o recorte quando o professor o vir no painel |
 | 082 | 075, 078 | reaproveita `parseHeadersFile`; o `curl` do `og.png` precisa dele |
 | 083 | — | fecha o RNF-17 junto com o 082 |
 | 084 | 082 | as regras de cache dos ícones já estão no `_headers` |

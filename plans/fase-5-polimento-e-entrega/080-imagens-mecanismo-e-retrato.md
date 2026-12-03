@@ -18,7 +18,7 @@ entra com o retrato da Home e da Sobre; o 081 aplica o mesmo às outras oito `<i
 
 ## Arquivos afetados
 
-- `package.json`, `package-lock.json` — `sharp` 0.35.4, exata, em `dependencies`
+- `package.json`, `package-lock.json` — `sharp` 0.35.5, exata, em `dependencies`
 - `src/lib/images.ts` — arquivo novo
 - `tests/lib/images.test.ts` — arquivo novo
 - `astro.config.mjs` — integração `uploadVariants` (gancho `astro:build:done`) e cabeçalho §10.1
@@ -44,10 +44,14 @@ Home e da Sobre tem (960×1280, fixo no código). O Astro **não** otimiza arqui
 `media.tina.publicFolder: 'public'`, `mediaRoot: 'uploads'` (`tina/config.ts:104-107`).
 
 **`sharp` como dependência direta.** Hoje só existe transitivo: `astro@7.2.10` o pede em
-`optionalDependencies` (`^0.35.4`) e o `miniflare` do `wrangler` fixa `0.35.4` exato (ADR-0010,
-"Exceções datadas"; exceção `GHSA-wq5f-xc86-pv6w` em `scripts/auditar-dependencias.mjs:46-50`).
-Instale **`npm install --save-exact sharp@0.35.4`**: a `0.35.5` criaria uma segunda cópia, porque o
-`miniflare` não sobe. Confira com `npm ls sharp` (uma cópia, `deduped` sob `astro` e `miniflare`) e
+`optionalDependencies` (`^0.35.4`) e o `miniflare` do `wrangler` fixa a versão exata (ADR-0010,
+"Exceções datadas"; exceção `GHSA-wq5f-xc86-pv6w` em `scripts/auditar-dependencias.mjs`).
+**Atualizado em 2026-12-02:** depois do 087 (`wrangler` 4.166.0), a árvore tem `sharp` **0.35.5**
+(`npm ls sharp`: `astro` → `sharp@0.35.5`, `miniflare@5.20261119.0-beta` → `sharp@0.35.5 deduped`);
+a versão 0.35.4 citada antes neste plano era a de 2026-10-12. Instale **a versão que o `npm ls sharp`
+mostrar no momento** (hoje `npm install --save-exact sharp@0.35.5`): outra versão criaria uma segunda
+cópia, porque o `miniflare` a fixa. Confira também se a exceção `GHSA-wq5f-xc86-pv6w` ainda se aplica a
+essa versão; se o script avisar que ela pode sair, reporte (a remoção não é deste plano). Confira com `npm ls sharp` (uma cópia, `deduped` sob `astro` e `miniflare`) e
 `git diff --stat package-lock.json`: o esperado é a entrada da raiz e a troca de marcador
 `optional` dos pacotes `sharp`/`@img/*`. Pacote fora dessa cadeia é alerta: pare e reporte. **Não
 rode `npm audit fix`** (já trouxe uma segunda cópia do `tinacms`). O portão de auditoria do CI é
@@ -130,7 +134,7 @@ prova; o orquestrador confere o log.
 
 ## Passos
 
-1. Instalação → verify: `npm install --save-exact sharp@0.35.4`, `npm ls sharp`, `git diff package.json` e `git diff --stat package-lock.json` colados.
+1. Instalação → verify: `npm install --save-exact sharp@<versão do npm ls>` (hoje 0.35.5), `npm ls sharp`, `git diff package.json` e `git diff --stat package-lock.json` colados.
 2. `src/lib/images.ts` e os testes unitários → verify: `npm test -- tests/lib/images.test.ts` colado.
 3. Integração no `astro.config.mjs` e as duas views → verify: `npm run build:pipeline` colado; `Get-ChildItem dist/uploads/_webp` e o `<img>` do retrato de `dist/index.html` colados.
 4. Asserções de `dist` → verify: `npm run test:dist` colado.
@@ -142,11 +146,11 @@ prova; o orquestrador confere o log.
 **Do orquestrador:** no Vivaldi, com `astro preview`, Home e Sobre em 360, 768 e 1440 px (método do
 iframe): retrato igual ao de produção, `currentSrc` numa variante `.webp`, sem deslocamento de
 layout. Depois do push: log do Workers Builds com o build verde. Na promoção: linha da §7.2 do PRD
-(`| Imagens | \`sharp\` | 0.35.4 (fixada na fase 5, plano 080) | Variantes WebP de \`public/uploads/\` no build (sabatina "Lacunas da auditoria de qualidade", Decisão 3) |`) e a versão do PRD.
+(`| Imagens | \`sharp\` | <versão instalada> (fixada na fase 5, plano 080) | Variantes WebP de \`public/uploads/\` no build (sabatina "Lacunas da auditoria de qualidade", Decisão 3) |`) e a versão do PRD.
 
 ## Critérios de aceitação
 
-- [ ] `sharp` 0.35.4 exata, uma cópia só (`npm ls sharp`), churn do lock conferido
+- [ ] `sharp` exata, na versão que o `miniflare` fixa, uma cópia só (`npm ls sharp`), churn do lock conferido
 - [ ] `src/lib/images.ts` com TSDoc e os testes da lista verdes
 - [ ] Retrato da Home e da Sobre com `width`/`height` do original, `srcset` e `sizes`; variantes em `dist/uploads/_webp/`
 - [ ] `.gif` e `.webp` animado saem só com `{ src }` (imagem animada continua animada)

@@ -2,7 +2,7 @@
 
 **Status:** TODO
 **RFs cobertos:** §12 fase 5, item "Otimização de imagens" (parte 2 de 2; fecha o item); sabatina "Lacunas da auditoria de qualidade", Decisão 3; RNF-01
-**Depende de:** plano 080 (`src/lib/images.ts` e a integração `uploadVariants`)
+**Depende de:** plano 080 (`src/lib/images.ts` e a integração `uploadVariants`); plano 088 (a foto grande da postagem de Extensão já sai de lá com `width`, `height`, `srcset` e `sizes`, e o mapa `images` do `PostView` já existe)
 **Modelo recomendado:** sonnet
 **Agente recomendado:** implementer
 **Executável por:** agente; a verificação no navegador e o Lighthouse são do orquestrador
@@ -11,7 +11,7 @@
 
 ## Objetivo
 
-As oito `<img>` que sobraram depois do 080 passam por `responsiveImage` e saem com `width`,
+As sete `<img>` que sobraram depois do 080 e do 088 passam por `responsiveImage` e saem com `width`,
 `height`, `srcset` e `sizes`; o teste de `dist` passa a valer para **toda** `<img>` de `/uploads/`
 do site.
 
@@ -21,7 +21,7 @@ do site.
 - `src/views/TeachingView.astro` — `<img>` da linha 113
 - `src/views/ResearchView.astro` — `<img>` das linhas 126, 180 e 240
 - `src/views/OutreachView.astro` — `<img>` da linha 100
-- `src/views/PostView.astro` — `<img>` das linhas 97 e 119
+- `src/views/PostView.astro` — só o `<img>` da miniatura do carrossel (`.miniatura`); a foto grande é do plano 088 (ajuste de 2026-12-02)
 - `tests/dist/site-gerado.test.ts` — o `describe` do 080 passa a varrer todas as rotas
 
 > O executor não toca em arquivo fora desta lista. Se precisar, para e reporta. `Status:` fica `TODO`.
@@ -37,8 +37,8 @@ e o `<img>` sai como hoje.
 **`await` só no frontmatter.** Dentro do `.map()` do JSX não dá para esperar. Resolva antes:
 `CourseCover` recebe `imagem` por prop e pode chamar no próprio frontmatter; `TeachingView`
 (cartões em `currentView`), `ResearchView` (`scenes`, `localizedLines` e `othersScene`),
-`OutreachView` (`posts[].cover`) e `PostView` (`photos`) calculam, no frontmatter, um
-`Map<string, ResponsiveImage>` com `Promise.all` sobre os caminhos únicos, e o JSX lê do mapa.
+`OutreachView` (`posts[].cover`) calculam, no frontmatter, um
+`Map<string, ResponsiveImage>` com `Promise.all` sobre os caminhos únicos, e o JSX lê do mapa. No `PostView`, o mapa `images` já existe (plano 088): a miniatura lê dele, sem segundo `Promise.all`.
 
 **`ResearchView.astro:100`** fixa `OTHERS_IMAGE = '/uploads/extensao-exemplo-4.jpg'` no código
 (sabatina "Pesquisa modelo C", Decisão 10). Passa pelo mesmo mecanismo; **não troque a imagem** —
@@ -55,13 +55,12 @@ isso não é deste plano (ver o plano 085, pré-condição L-9).
 | `ResearchView.astro:126` (palco, só a partir de `lg`) | `lg:col-span-5` de 12 | `(min-width: 64rem) 40vw, 100vw` |
 | `ResearchView.astro:180` e `:240` (`lg:hidden`) | `w-full` | `100vw` |
 | `OutreachView.astro:100` | `w-24 sm:w-40` | `(min-width: 40rem) 160px, 96px` |
-| `PostView.astro:97` (foto) | `lg:col-span-7` de 12; largura cheia abaixo | `(min-width: 64rem) 58vw, 100vw` |
-| `PostView.astro:119` (miniatura) | 1/5 da largura da foto | `(min-width: 64rem) 12vw, 20vw` |
+| `PostView.astro`, `.miniatura` | 1/5 da largura da foto | `(min-width: 64rem) 12vw, 20vw` |
 
 Os valores são aproximações para cima; o orquestrador confere o `currentSrc` no navegador e pode
 ajustá-los, registrando na Evidência.
 
-**`width`/`height` não podem mudar o layout.** Em todas as oito, o CSS já fixa o tamanho
+**`width`/`height` não podem mudar o layout.** Em todas as sete, o CSS já fixa o tamanho
 (`w-full h-full`, `aspect-[…]`, `.cena { width: 100%; height: 100% }` em `ResearchView.astro:270-275`),
 e CSS vence o atributo. `loading`, `decoding`, `alt`, `lang`, `class` e `data-*` ficam como estão.
 
@@ -79,7 +78,7 @@ Registre a contagem de linhas das views que passarem de 150 (aceito desde a v0.1
 
 ## Passos
 
-1. As oito `<img>`, arquivo por arquivo → verify: `npm run build:pipeline` colado; `Get-ChildItem -Recurse dist/uploads/_webp` colado.
+1. As sete `<img>`, arquivo por arquivo → verify: `npm run build:pipeline` colado; `Get-ChildItem -Recurse dist/uploads/_webp` colado.
 2. Asserções de `dist` para todas as rotas → verify: `npm run test:dist` colado, com a contagem de `<img>` conferidas.
 3. Canário: tire o `srcset` do `<img>` do `OutreachView` e refaça o build → a asserção reprova nomeando `/extensao/`; desfaça e refaça → verify: saídas coladas.
 4. `grep -o '<img[^>]*>' dist/ensino/index.html dist/pesquisa/index.html` (e uma postagem de Extensão) → verify: saída colada, com `width`, `height`, `srcset` e `sizes` visíveis.
@@ -94,7 +93,7 @@ Depois do push: Lighthouse mobile manual (Decisão 4) em `/ensino/` e numa posta
 
 ## Critérios de aceitação
 
-- [ ] As oito `<img>` com `width`, `height`, `srcset` e `sizes`; `OTHERS_IMAGE` intocada
+- [ ] As sete `<img>` com `width`, `height`, `srcset` e `sizes`; `OTHERS_IMAGE` intocada
 - [ ] Asserção sobre toda `<img>` de `/uploads/` verde; canário vermelho
 - [ ] Verificação no navegador e Lighthouse registrados (orquestrador)
 - [ ] `lint`, `format:check`, `test:coverage`, `build:pipeline`, `test:dist` verdes, com saída colada
