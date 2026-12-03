@@ -5,7 +5,7 @@
 > é o campo `Status:` de cada um. Este arquivo existe para o que não cabe em nenhum dos dois: a
 > ordem, o paralelismo e as armadilhas.
 
-Última atualização: 2026-12-02 — 078 DONE (`6b19dc3`): Open Graph e Twitter card em toda página, `og.png` centralizada aprovada pelo stakeholder e servida em produção; fecha o item "SEO completo" do §12 (1/18); próximo: 079.
+Última atualização: 2026-12-02 — 080 DONE (`55dab07`): variantes WebP de `/uploads` com `sharp` (só larguras menores que o original; o `srcset` termina no original) e o retrato da Home e da Sobre; primeiro build com `sharp` no Workers Builds verde, variante servida em produção; próximo: 088.
 
 **A fase está parcialmente fatiada.** Têm plano só os itens da auditoria de qualidade de 2026-10-12
 (075–085, sabatina
@@ -28,7 +28,7 @@ atingidas.*
 | 077 | Meta description da disciplina e do item de Extensão (RF-30, Decisão 6) | ✅ DONE | agente (sonnet) | implementer | `dc955dd` |
 | 078 | Open Graph, Twitter card e `public/og.png` (RF-30, Decisões 1 e 9) | ✅ DONE | agente (sonnet) + orquestrador (imagem, produção) | implementer | `6b19dc3` |
 | 079 | JSON-LD `Person` + `WebSite` na Home (RF-38, Decisão 7) | ⬜ TODO | agente (sonnet) + orquestrador (validador) | implementer | — |
-| 080 | Variantes WebP de `/uploads` com `sharp` e o retrato (Decisão 3) | ⬜ TODO | agente (sonnet) + orquestrador (navegador, §7.2) | implementer | — |
+| 080 | Variantes WebP de `/uploads` com `sharp` e o retrato (Decisão 3) | ✅ DONE | agente (sonnet) + orquestrador (navegador, §7.2) | implementer | `55dab07` |
 | 081 | Variantes WebP nas demais `<img>` (Decisão 3) | ⬜ TODO | agente (sonnet) + orquestrador (navegador, Lighthouse) | implementer | — |
 | 082 | Cabeçalhos de segurança e cache no `_headers` (RNF-17, RNF-18) | ⬜ TODO | agente (sonnet) + orquestrador (`curl`) | implementer | — |
 | 083 | CSP do site público por `security.csp` (RNF-17) | ⬜ TODO | agente (sonnet) + orquestrador (medição que escolhe o ramo) | implementer | — |
@@ -195,8 +195,8 @@ responsável e prazo "antes da fase 5". Ela decide URL canônica, sitemap e inde
       cópia do `dist/` do ramo A. Na especificação, o atributo `style` do Shiki cai no ramo A.
    5. **A prévia de compartilhamento só funciona depois do 085:** o robô do X/Twitter respeita o
       `robots.txt`, e ele está em `Disallow: /`. O 078 confere as tags e a imagem servida.
-   6. **O `sharp` vira dependência direta só na 0.35.4** (080): o `miniflare` do `wrangler` fixa essa
-      versão, e a 0.35.5 duplicaria o pacote. Nada de `npm audit fix`.
+   6. **O `sharp` é dependência direta na versão que o `miniflare` do `wrangler` fixa** (080; 0.35.5 desde
+      o 087, era 0.35.4 quando o plano foi fatiado): outra versão duplicaria o pacote. Nada de `npm audit fix`.
    7. **A M-07 lê `meta[content]`** (`tests/dist/i18n.test.ts`): description, `og:title` e
       `og:description` das rotas EN não podem trazer valor do dicionário `pt`. A regra da Decisão 6
       (EN nunca mostra o texto PT do item) e esse teste se reforçam.

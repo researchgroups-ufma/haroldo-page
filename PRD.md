@@ -12,9 +12,9 @@
 |---|---|
 | **Nome do projeto** | Site Pessoal Acadêmico — Prof. Haroldo C. D. Lima Junior (UFMA) |
 | **Codinome / sigla** | `haroldo-page` |
-| **Versão do PRD** | v0.1.83 |
+| **Versão do PRD** | v0.1.84 |
 | **Status** | 🟢 Aprovado |
-| **Estado da implementação** | Fase 0 🟢 10/10, concluída em 2026-09-01 · Fase 1 🟢 10/10, em 2026-09-10 · Fase 2 🟢 5/5, em 2026-09-12 · Fase 3 🟢 12/12, em 2026-09-23 · **Fase 4 🟢 9/9, concluída em 2026-10-02 (plano 073, `ead6056`) — próximo: fase 5** · Fase 5 🟡 1/18 (planos 027 e 029 cancelados em 2026-12-02; 075 DONE, `bd20025`; 076 DONE, `0b2929b`; 077 DONE, `dc955dd`; 078 DONE, `6b19dc3` — próximo: 079) · **Extensão (RF-15) implementada fora de fase em 2026-10-07 (`6fac810`)** · **Ensino (RF-23/RF-24) refeito no modelo A, com disciplinas perenes, em 2026-10-07 (`8d929e7`)** · **Página de disciplina (RF-24) refeita no modelo D na `main` em 2026-10-07, sem commit** · **Sync do ORCID (RF-17) implementado fora de fase em 2026-10-09 (`3928fd2`; primeira carga `fd85f47`)** · **Link opcional em aula e lista (RF-07, RF-24; plano 086, `19ece89`) em 2026-11-21** · **Dependências do portão de audit (RNF-07, RNF-08; plano 087, `7ea9400`…`a018b50`, evidência em `bed5038`) em 2026-11-23: CI `qualidade` verde na `main`**. Detalhe por item no §12; execução em `plans/README.md`; histórico em `docs/historico-de-implementacao.md` |
+| **Estado da implementação** | Fase 0 🟢 10/10, concluída em 2026-09-01 · Fase 1 🟢 10/10, em 2026-09-10 · Fase 2 🟢 5/5, em 2026-09-12 · Fase 3 🟢 12/12, em 2026-09-23 · **Fase 4 🟢 9/9, concluída em 2026-10-02 (plano 073, `ead6056`) — próximo: fase 5** · Fase 5 🟡 1/18 (planos 027 e 029 cancelados em 2026-12-02; 075 DONE, `bd20025`; 076 DONE, `0b2929b`; 077 DONE, `dc955dd`; 078 DONE, `6b19dc3`; 080 DONE, `55dab07` — próximo: 088, na ordem 080 → 088 → 081 → 089 → 090 → 079) · **Extensão (RF-15) implementada fora de fase em 2026-10-07 (`6fac810`)** · **Ensino (RF-23/RF-24) refeito no modelo A, com disciplinas perenes, em 2026-10-07 (`8d929e7`)** · **Página de disciplina (RF-24) refeita no modelo D na `main` em 2026-10-07, sem commit** · **Sync do ORCID (RF-17) implementado fora de fase em 2026-10-09 (`3928fd2`; primeira carga `fd85f47`)** · **Link opcional em aula e lista (RF-07, RF-24; plano 086, `19ece89`) em 2026-11-21** · **Dependências do portão de audit (RNF-07, RNF-08; plano 087, `7ea9400`…`a018b50`, evidência em `bed5038`) em 2026-11-23: CI `qualidade` verde na `main`**. Detalhe por item no §12; execução em `plans/README.md`; histórico em `docs/historico-de-implementacao.md` |
 | **Autor(es)** | Desenvolvedor (`and.near@hotmail.com`) |
 | **Revisores / aprovadores** | Desenvolvedor (dono do produto); Professor (usuário-chave, valida a fase 5) |
 | **Data de criação** | 2026-09-01 |
@@ -65,6 +65,7 @@ Só as versões que mudaram o produto: texto de §1–§11, §13–§17 ou dos a
 | v0.1.81 | 2026-10-19 | Desenvolvedor | §12 da fase 5, "Otimização de imagens": imagem animada (GIF, WebP com mais de um quadro) fica sem variante WebP e é servida original, para o GIF enviado pelo painel continuar animado (decisão do dono do produto; nota na Decisão 3 da sabatina "Lacunas da auditoria de qualidade") |
 | v0.1.82 | 2026-11-21 | Desenvolvedor | §7.3, RF-07, RF-24: link de aula e de lista opcional; em branco vale como ausente (plano 086) |
 | v0.1.83 | 2026-12-02 | Desenvolvedor | Planos 027 e 029 cancelados (decisão do dono do produto): o professor já entra no `/admin` com conta própria de EDITOR, e o ciclo não será cronometrado. Saem três itens do §12 da fase 5 (21 → 18); M-02 fica como meta de referência, sem medição planejada (§3.3); §6.2 da fase 5 sem a conta EDITOR, o ciclo cronometrado e a M-02 |
+| v0.1.84 | 2026-12-02 | Desenvolvedor | §7.2: `sharp` como dependência direta (plano 080), variantes WebP de `public/uploads/` no build |
 
 ---
 
@@ -400,6 +401,7 @@ Três propriedades desta arquitetura merecem registro explícito:
 | Repositório/CI | GitHub + GitHub Actions | — | Versionamento do conteúdo; Actions roda testes e paridade de schema antes do merge |
 | Animações | `motion` (API vanilla) ou GSAP | a decidir na fase 3 | Movimento discreto sem introduzir React no bundle |
 | Sitemap | `@astrojs/sitemap` | 3.7.4 (fixada na fase 4, plano 071) | Integração oficial; lista só as páginas geradas (rascunho fica fora sem lógica extra) e emite os pares `alternate` de idioma (sabatina fase 4, Decisão 10) |
+| Imagens | `sharp` | 0.35.5 (fixada na fase 5, plano 080; a versão que o `miniflare` do `wrangler` fixa) | Variantes WebP de `public/uploads/` no build (sabatina "Lacunas da auditoria de qualidade", Decisão 3) |
 | Testes | Vitest + axe-core; Lighthouse na fase 5 | — | Ver §11 |
 | Armazenamento de arquivos | Google Drive | — | PDFs e slides fora do repositório (`briefing.md` §6) |
 | Node | LTS ativa | fixar na fase 0 (`.nvmrc`) | Fixada em `.nvmrc` e na configuração do Workers Builds |

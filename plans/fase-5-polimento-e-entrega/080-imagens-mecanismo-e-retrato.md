@@ -1,6 +1,6 @@
 # Plano 080 — Variantes WebP de `/uploads` no build, com `sharp`, e o retrato da Home e da Sobre (Decisão 3)
 
-**Status:** TODO
+**Status:** DONE
 **RFs cobertos:** §12 fase 5, item "Otimização de imagens" (parte 1 de 2; fecha com o 081); sabatina "Lacunas da auditoria de qualidade", Decisão 3; RNF-01; §7.2 (dependência direta nova)
 **Depende de:** nenhum
 **Modelo recomendado:** sonnet
@@ -1237,3 +1237,27 @@ existe (200 `image/png`) e fica em `public/`, fora de `uploads/`. Tentativas de 
 middleware: `/uploads/_webp/..%5Cog.png.w480.webp` → 404; `/uploads/_webp/..%5C..%5Cpublic%5Cog.png.w480.webp`
 → 404; `/uploads/_webp/%2E%2E%2Fog.png.w480.webp` → 404. Controle positivo no mesmo servidor:
 `/uploads/_webp/profile.jpg.w480.webp` → 200 `image/webp`, e o retrato da Home carregado (`naturalWidth = 288`).
+
+### Produção (orquestrador), 2026-12-02
+
+Push de `f3474c5..55dab07` para a `origin/main` (`a704274..55dab07`). Check-runs do SHA completo
+`55dab076eb1a07f58c83af19f1c62bd2f1ca91e1` (`gh api .../commits/<sha>/check-runs`):
+
+```
+build-de-deploy|completed|success|2026-12-03T01:40:03Z
+Workers Builds: haroldo-page|completed|success|2026-12-03T01:39:49Z
+auditoria|completed|success|2026-12-03T01:38:25Z
+qualidade|completed|success|2026-12-03T01:38:37Z
+```
+
+Workers Builds `9c449753-a0d0-45e9-bb95-70338e40c2cf`, Version ID `7b95a7d4-3d35-464b-b103-7d627090d58e`.
+**Primeiro build com `sharp` no Linux do Workers Builds** (armadilha do plano): log lido pela API
+(`/builds/builds/<id>/logs`, 192 linhas), filtrado por `images]|sem variantes|sharp|_webp|ERROR|Complete`:
+`22 page(s) built`, `Complete!`, `+ /uploads/_webp/profile.jpg.w480.webp` no upload de assets e
+`Success! Build completed.`; **nenhuma** linha `[images] ...: sem variantes` (o aviso do ciclo 1).
+
+Produção (`curl` em `https://haroldo-page.and-near.workers.dev`): `/`, `/sobre/`, `/en/` e `/en/about/`
+servem o retrato com `srcset="/uploads/_webp/profile.jpg.w480.webp 480w, /uploads/profile.jpg 960w"` e o
+`sizes` do plano; `/uploads/_webp/profile.jpg.w480.webp` responde `200 image/webp 68356`, com SHA-256
+`03d312dbbf7cda56161ef61788462030302c5b422b0273734f71e84bfebd6d43`, **igual** ao do arquivo gerado no
+Windows (`dist/uploads/_webp/profile.jpg.w480.webp` do `triage3`).

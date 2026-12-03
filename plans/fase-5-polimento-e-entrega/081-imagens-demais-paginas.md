@@ -32,7 +32,9 @@ do site.
 **Decisão 3** e o desenho do mecanismo estão no plano 080 (`080-imagens-mecanismo-e-retrato.md`,
 "Contexto necessário"): leia a seção inteira. Resumo do que importa aqui: `responsiveImage(src)` é
 assíncrona e devolve `{ src, width?, height?, srcset? }`; sem variante possível, devolve só `{ src }`
-e o `<img>` sai como hoje.
+e o `<img>` sai como hoje. **Regra entregue pelo 080 (decisão do ciclo 1, 2026-12-02):** variantes só nas
+larguras de `VARIANT_WIDTHS` estritamente menores que o original, e o `srcset` termina no próprio original
+(`<src> <largura>w`); original com até 480 px de largura sai com `width`/`height` e **sem** `srcset`.
 
 **`await` só no frontmatter.** Dentro do `.map()` do JSX não dá para esperar. Resolva antes:
 `CourseCover` recebe `imagem` por prop e pode chamar no próprio frontmatter; `TeachingView`
@@ -68,8 +70,10 @@ e CSS vence o atributo. `loading`, `decoding`, `alt`, `lang`, `class` e `data-*`
 `admin/` e **toda** `<img>` cujo `src` começa com `/uploads/`, termina num dos quatro formatos e não é
 animada (`metadata().pages` ausente ou 1; GIF e WebP animado ficam sem variante, plano 080, "Imagem
 animada não ganha variante"):
-`width`/`height` = `autoOrient` do original em `public/` (via `sharp`); `srcset` presente, com toda URL
-existente em `dist/` e a largura declarada igual à do arquivo; `sizes` presente. Contagem de `<img>`
+`width`/`height` = `autoOrient` do original em `public/` (via `sharp`); `srcset` presente quando o
+original tem mais de 480 px (regra do 080), com toda URL de variante existente em `dist/` com a largura
+declarada igual à do arquivo e a última entrada igual ao `src` original; `sizes` presente. Reaproveite a
+asserção que o 080 já escreveu em `tests/dist/site-gerado.test.ts`, estendendo-a às outras rotas. Contagem de `<img>`
 conferidas maior que zero, e o número impresso no log (sem afirmar um total exato: o conteúdo é do
 professor, README da fase 3, decisão 6).
 
